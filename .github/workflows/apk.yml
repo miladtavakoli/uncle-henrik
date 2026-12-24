@@ -1,0 +1,46 @@
+# Builds and signs public/keri.apk whenever the game changes, and commits it so the next deploy.sh serves it.
+# Needs the repository secret KERI_KEY: the signing key android/keri.jks as base64.
+name: Android app
+on:
+  push:
+    branches: [main]
+    paths: ['public/**', 'android/**', '.github/workflows/apk.yml', '!public/keri.apk', '!public/sw.js', '!public/manifest.webmanifest', '!public/assets/screenshots/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: apk
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      HAS_KEY: ${{ secrets.KERI_KEY != '' }}
+      # Phones refuse an update signed with any other key.
+      SIGNER: 80fe872d97f63177ed29b3fc5dea4ca4f6d65972809ddac5b60203542c0ac45b
+    steps:
+      - if: env.HAS_KEY != 'true'
+        run: echo "::warning::The app was not built. Add the repository secret KERI_KEY (README, section PWA)."
+      - if: env.HAS_KEY == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - if: env.HAS_KEY == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends aapt apksigner zipalign dalvik-exchange libandroid-23-java openjdk-17-jdk-headless
+      - if: env.HAS_KEY == 'true'
+        env:
+          KERI_KEY: ${{ secrets.KERI_KEY }}
+        run: |
+          trap 'rm -f android/keri.jks' EXIT
+          printf %s "$KERI_KEY" | base64 -di > android/keri.jks
+          ./android/build.sh
+          apksigner verify --print-certs public/keri.apk | grep -q "$SIGNER" || { echo "::error::KERI_KEY is not the key of the installed app."; exit 1; }
+      - if: env.HAS_KEY == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/keri.apk
+          git commit -m "Build the Android app"
+          git pull --rebase origin main
+          git push origin HEAD:main
