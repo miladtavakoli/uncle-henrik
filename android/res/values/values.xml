@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="name">دایی</string>
+    <color name="pom">#b3123f</color>
+    <color name="pomd">#7d0a2c</color>
+    <style name="Game" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/pomd</item>
+        <item name="android:statusBarColor">@color/pomd</item>
+        <item name="android:navigationBarColor">@color/pomd</item>
+    </style>
+</resources>

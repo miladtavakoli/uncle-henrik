@@ -6,9 +6,10 @@ import { person } from './draw/people.js';
 import { G } from './state.js';
 import { $ } from './util.js';
 
-export const installed = !matchMedia('(display-mode: browser)').matches || navigator.standalone === true;
-const framed = window.self !== window.top;
 const agent = navigator.userAgent;
+const inApk = agent.includes('KeriApp'); // android/ shows the game with this mark
+export const installed = inApk || !matchMedia('(display-mode: browser)').matches || navigator.standalone === true;
+const framed = window.self !== window.top;
 const isIOS = /iPad|iPhone|iPod/.test(agent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isPhone = isIOS || /Android/.test(agent);
 const insideOtherApp = /Instagram|FBAN|FBAV|Telegram|; wv\)/.test(agent);
@@ -27,15 +28,16 @@ const STEPS = {
     'بازی را از آیکون دایی باز کن.',
   ],
   android: [
-    'بازی را در Chrome باز کن و منوی سه‌نقطه را بزن.',
-    '«Install app» یا «نصب برنامه» را انتخاب کن.',
-    'اگر فقط «میان‌بر» بود، آیکون قبلی را پاک کن، صفحه را یک بار تازه کن و دوباره امتحان کن.',
-    'بازی را از آیکون دایی باز کن.',
+    '«دانلود اپ» را بزن و صبر کن دانلود تمام شود.',
+    'فایل keri.apk را باز کن. اگر گوشی پرسید، اجازه‌ی نصب از این مرورگر را بده.',
+    '«نصب» را بزن. دایی به لیست اپ‌ها می‌آید.',
+    'اگر قبلاً میان‌بر ساخته بودی، آن آیکون را پاک کن.',
   ],
 };
 function openSteps() {
   const steps = !window.isSecureContext ? STEPS.insecure : insideOtherApp ? STEPS.otherApp : isIOS ? STEPS.ios : STEPS.android;
   $('inB').innerHTML = steps.map((s) => `<li>${s}</li>`).join('');
+  $('inApk').hidden = steps !== STEPS.android;
   show('dInstall');
 }
 function offerInstall() {
@@ -49,7 +51,8 @@ function offerInstall() {
   });
   addEventListener('appinstalled', () => (button.hidden = true));
   button.onclick = () => {
-    if (!prompt) return openSteps();
+    /* Without Google's servers Chrome makes only a shortcut, so Android gets the app file. */
+    if (!prompt || isPhone) return openSteps();
     prompt.prompt();
     prompt = null; // a prompt works only once
   };
@@ -94,7 +97,7 @@ export async function keepAwake() {
 
 export function setupPwa(onBack) {
   if (framed) return;
-  if ('serviceWorker' in navigator && window.isSecureContext) {
+  if (!inApk && 'serviceWorker' in navigator && window.isSecureContext) {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(
       (registration) => document.addEventListener('visibilitychange', () => document.hidden || registration.update().catch(() => {})),
       () => {},
