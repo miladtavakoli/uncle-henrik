@@ -7,7 +7,7 @@ import { G, M, S, fest, inStock, save, target, tierIndex } from './state.js';
 import { renderShop } from './shop.js';
 import { $, fa, mon } from './util.js';
 
-const dialogs = ['dStart', 'dShop', 'dTel', 'dDay', 'dPause'].map($);
+const dialogs = ['dStart', 'dShop', 'dTel', 'dDay', 'dPause', 'dInstall'].map($);
 export function show(id) {
   G.run = false;
   if (!$(id).open) $(id).showModal();

@@ -10,7 +10,7 @@ import { buildHud, placeHud, updateHud } from './hud.js';
 import { line } from './icons.js';
 import { L, computeLayout } from './layout.js';
 import { placeOrder } from './orders.js';
-import { setupInstall } from './pwa.js';
+import { keepAwake, setupPwa } from './pwa.js';
 import { buildShop } from './shop.js';
 import * as state from './state.js';
 import { G, S } from './state.js';
@@ -56,6 +56,7 @@ function wire() {
   buildDialogs({
     onMode: updateHud,
     onResume() {
+      keepAwake();
       const before = L.tier;
       const zoom = L.zoom;
       if (state.tierIndex() === before) return;
@@ -128,7 +129,7 @@ function start(data) {
 }
 
 wire();
-setupInstall();
+setupPwa(openPause);
 /** For the tests in tests/. */
 window.keri = { G, L, game, state, resize, updateHud };
 /* claude.ai hosts a copy of the page; it hands the state over when the page is updated. */

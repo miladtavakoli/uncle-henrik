@@ -238,12 +238,62 @@ async function offline(browser) {
   const cdp = await context.newCDPSession(page);
   const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
   check('installable ' + JSON.stringify(installabilityErrors), !installabilityErrors.filter((e) => e.errorId !== 'in-incognito').length);
+  const manifest = await cdp.send('Page.getAppManifest');
+  check('manifest has no errors ' + JSON.stringify(manifest.errors), !manifest.errors.length);
   await context.setOffline(true);
   await page.reload();
   await page.click('#bGo');
   await page.waitForTimeout(300);
   check('starts without a network, with its fonts', await page.evaluate(() => keri.G.run && document.fonts.check('20px Lalezar', 'دایی')));
   await context.close();
+}
+
+/** The page as the installed app sees it. */
+async function app(browser) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true });
+  await context.addInitScript(() => {
+    const real = window.matchMedia;
+    window.matchMedia = (q) => (q === '(display-mode: browser)' ? { matches: false } : real.call(window, q));
+  });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => errors.push(`app: ${e.message}`));
+  await page.goto(URL_);
+  const check = (text, ok) => (ok || failed++, console.log(ok ? 'PASS' : 'FAIL', 'app', text));
+  check('no install button inside the app', await page.locator('#bInstall').isHidden());
+  await page.click('#bGo');
+  await page.waitForTimeout(100);
+  await page.evaluate(() => history.back());
+  await page.waitForSelector('#dPause[open]');
+  check('back button pauses the game', await page.evaluate(() => !keri.G.run));
+  const css = await page.evaluate(
+    () =>
+      [getComputedStyle(document.body).userSelect, getComputedStyle(document.body).position, document.getElementById('app').offsetHeight === innerHeight] + '',
+  );
+  check('no selection or page scrolling: ' + css, css === 'none,fixed,true');
+  check('works offline too', await page.evaluate(() => navigator.serviceWorker.ready.then((r) => !!r.active)));
+  await context.close();
+}
+async function installSteps(browser) {
+  const agents = {
+    iphone: [
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+      'Add to Home Screen',
+    ],
+    android: ['Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36', 'Install app'],
+    telegram: ['Mozilla/5.0 (Linux; Android 14; Pixel 8; wv) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36', 'Chrome'],
+  };
+  for (const [name, [userAgent, text]] of Object.entries(agents)) {
+    const context = await browser.newContext({ viewport: { width: 390, height: 780 }, userAgent, hasTouch: true });
+    const page = await context.newPage();
+    page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
+    await page.goto(URL_);
+    await page.click('#bInstall');
+    const ok = (await page.locator('#dInstall[open] #inB').innerText()).includes(text);
+    if (!ok) failed++;
+    console.log(ok ? 'PASS' : 'FAIL', name, 'install steps');
+    if (shots) await page.screenshot({ path: `${shots}/install-${name}.png` });
+    await context.close();
+  }
 }
 
 async function cast(browser) {
@@ -273,6 +323,8 @@ async function cast(browser) {
     screen(browser, 'wide', 1280, 760),
     oldSave(browser),
     cast(browser),
+    app(browser),
+    installSteps(browser),
     offline(browser),
   ]);
   for (const r of results) if (r.status === 'rejected') errors.push(String(r.reason));

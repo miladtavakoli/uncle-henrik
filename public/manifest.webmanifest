@@ -7,13 +7,67 @@
   "id": "./",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#7d0a2c",
   "theme_color": "#b3123f",
-  "categories": ["games"],
+  "categories": [
+    "games"
+  ],
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "portrait",
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
+  "prefer_related_applications": false,
   "icons": [
-    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "assets/screenshots/phone-1.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "کوچه‌ی دایی و چهار دیگ"
+    },
+    {
+      "src": "assets/screenshots/phone-2.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "محله‌ی بزرگ‌تر با ده مشتری"
+    },
+    {
+      "src": "assets/screenshots/phone-3.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "ارتقای دستگاه‌ها"
+    },
+    {
+      "src": "assets/screenshots/wide.jpg",
+      "sizes": "1280x760",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "خیابان مجیدیه و زیرزمین دایی"
+    }
   ]
 }

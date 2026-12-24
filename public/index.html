@@ -5,9 +5,11 @@
 <title>Քեռի (دایی)</title>
 <meta name="claude:search" content="A Persian-language tycoon and time-management game set in the Armenian neighbourhood of Majidieh, Tehran. The player runs an uncle's cellar: up to six machines make arak, wine and cognac, customers and phone orders bring money and coins, and dozens of small upgrades grow the business. The street zooms out with the stages until ten customers order at once, in easy, normal or hard mode. Muslim neighbours must be recognised by name and turned away with tea. Bright illustrated house, street and brick cellar.">
 <meta name="description" content="بازی مدیریت کسب‌وکار در مجیدیه، محله‌ی ارمنی‌نشین تهران">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#b3123f">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Քեռի">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icons/icon-192.png">
@@ -52,7 +54,6 @@
     <button class="big" id="bGo" autofocus>درِ خانه را باز کن</button>
     <button class="big alt" id="bInstall" hidden>نصب روی گوشی</button>
     <button class="big alt" id="bNew" hidden>شروع از مرحله‌ی اول</button>
-    <p id="iosHint" hidden>نصب روی آیفون: دکمه‌ی اشتراک‌گذاری سافاری، بعد Add to Home Screen.</p>
     <small>آدم‌ها و ماجراها خیالی‌اند. بازی برای بالای ۱۸ سال است.</small>
   </div>
 </dialog>
@@ -84,6 +85,10 @@
     <fieldset class="modes" id="mdP"><legend>درجه‌ی سختی</legend></fieldset>
     <button class="big" data-x>ادامه‌ی بازی</button>
   </div>
+</dialog>
+<dialog id="dInstall" aria-labelledby="inT">
+  <div class="top"><h2 id="inT">نصب روی گوشی</h2><button class="x" data-x aria-label="بستن"></button></div>
+  <div class="body"><ol id="inB"></ol><button class="big" data-x>فهمیدم</button></div>
 </dialog>
 <script type="module" src="js/main.js"></script>
 </body>

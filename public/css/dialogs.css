@@ -330,3 +330,14 @@ legend {
     font-size: 16px;
   }
 }
+#inB {
+  list-style: persian;
+  margin: 0;
+  padding-inline-start: 24px;
+  display: grid;
+  gap: 10px;
+}
+#inB li::marker {
+  font-weight: 900;
+  color: var(--pom);
+}

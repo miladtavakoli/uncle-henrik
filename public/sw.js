@@ -1,5 +1,10 @@
-/* Offline support. Online the network always wins, so a deploy shows up at once; the cache is the fallback. */
-const CACHE = 'keri-v1';
+/* Makes the installed game open at once and without a network.
+ * The Docker build replaces the stamp below with a hash of all files. A stamped version is served from the phone;
+ * when a deploy changes the stamp, the new version is downloaded in the background and used from the next start.
+ * Without a stamp (local work) the network always wins and the cache is only the fallback. */
+const BUILD = '__BUILD__';
+const STAMPED = !BUILD.startsWith('__');
+const CACHE = 'keri-' + BUILD;
 const FILES = [
   './',
   'manifest.webmanifest',
@@ -14,7 +19,7 @@ const FILES = [
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)));
+  e.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))));
 });
 self.addEventListener('activate', (e) => {
   const clean = caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))));
@@ -27,13 +32,14 @@ self.addEventListener('fetch', (e) => {
 });
 async function answer(request) {
   const cache = await caches.open(CACHE);
+  const page = request.mode === 'navigate';
+  const saved = () => cache.match(page ? './' : request, { ignoreSearch: true });
+  if (STAMPED) return (await saved()) || fetch(request);
   try {
-    const response = await fetch(request);
-    if (response.ok) await cache.put(request, response.clone());
-    return response;
+    return await fetch(request);
   } catch (error) {
-    const saved = await cache.match(request, { ignoreSearch: true });
-    if (saved) return saved;
+    const copy = await saved();
+    if (copy) return copy;
     throw error;
   }
 }
