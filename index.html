@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Քեռի (دایی)</title>
-<meta name="claude:search" content="A Persian-language tycoon and time-management game set in the Armenian neighbourhood of Majidieh, Tehran. The player runs an uncle's cellar: four different pots make arak, red wine, white wine and cognac, customers and phone orders are served for money and gold coins, and the business is upgraded. Every day is a stage with a sales target that gets harder, in easy, normal or hard mode. Bright illustrated cutaway of a brick house, street and cellar. Henrik is a timed helper power.">
+<meta name="claude:search" content="A Persian-language tycoon and time-management game set in the Armenian neighbourhood of Majidieh, Tehran. The player runs an uncle's cellar: four different pots make arak, red wine, white wine and cognac, customers and phone orders are served for money and gold coins, and the business is upgraded. Every day is a stage with a sales target that gets harder, in easy, normal or hard mode. Some callers are Muslim neighbours Keri must recognise by name and turn away with tea. Bright illustrated cutaway of a brick house, street and cellar. Henrik is a timed helper power.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@500;700;900&family=Noto+Serif+Armenian:wght@700;900&display=swap">
 <style>
@@ -63,6 +63,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%}
 .ord .bar i{background:var(--turq)}.ord.mad .bar i{background:#e0213f}
 .ord.ok{background:var(--apr)}.ord.ok::after{border-top-color:var(--apr)}
 .ord:hover{background:#fff}.ord:hover::after{border-top-color:#fff}.ord.ok:hover{background:#ffc654}.ord.ok:hover::after{border-top-color:#ffc654}
+.ord .nm{font-weight:900;font-size:14px}.ord .st{font-weight:500}
+.ord.who{background:#d7f3f1}.ord.who::after{border-top-color:#d7f3f1}
+.no{position:absolute;width:78px;height:44px;border-radius:10px;background:var(--pomd);color:#fff;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;gap:4px;border:2px solid #fff}
+.no:hover{background:#5d0520}.no:active{transform:translateY(2px)}
 .ord.hurry{box-shadow:0 0 0 4px #e0213f,0 7px 0 #0003}
 .ord.shake{animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -173,8 +177,9 @@ legend{font-weight:900;padding:0 0 6px;width:100%}
   <p><b>دیگ:</b> یک بار بزن تا بار بگذاری. وقتی آماده شد دوباره بزن. تا وقتی حلقه‌ی طلایی هست یک بطری اضافه می‌گیری. اگر زیاد بماند، بخشی سر می‌رود.</p>
   <p><b>مرحله:</b> هر روز یک مرحله است. تا شب باید به هدف فروش برسی، وگرنه همان مرحله تکرار می‌شود. هر مرحله هدف بزرگ‌تر و مشتری‌ها تندتر و کم‌حوصله‌ترند.</p>
   <p><b>مشتری:</b> وقتی ابرِ سفارش زردآلویی شد، بزن تا تحویل بدهی. هرچه زودتر، انعام و شانس سکه بیشتر.</p>
+  <p><b>همسایه‌ی مسلمان:</b> دایی به مسلمان نمی‌فروشد. از قیافه معلوم نیست؛ اسم را نگاه کن و اگر نگفته بود، روی سفارش بزن تا بپرسی. بعد «رد کن» را بزن تا چای تعارفش کند. فروش اشتباهی جریمه و اخطار دارد و با چند اخطار زیرزمین پلمب می‌شود. هنریک همه را می‌شناسد.</p>
   <p><b>هنریک:</b> با پیکان می‌آید، قفسه را پر می‌کند، دیگ‌ها را سه‌برابر تندتر می‌کند و مشتری راه می‌اندازد.</p>
-  <p><b>صفحه‌کلید:</b> ۱ تا ۴ دیگ‌ها، Q و W و E مشتری‌ها، T تلفن، H هنریک، B کسب‌وکار، P مکث.</p>
+  <p><b>صفحه‌کلید:</b> ۱ تا ۴ دیگ‌ها، Q و W و E تحویل به مشتری‌ها، A و S و D رد کردن همان‌ها، T تلفن، H هنریک، B کسب‌وکار، P مکث.</p>
   <fieldset class="modes" id="mdP"><legend>درجه‌ی سختی</legend></fieldset>
   <button class="big" data-x>ادامه‌ی بازی</button></div></dialog>
 
@@ -225,9 +230,9 @@ const GOALS=[
 const RANK=['دایی کوچه','دایی محله','دایی مجیدیه','دایی زرکش','دایی نارمک','دایی شرق تهران','دایی تهران'];
 /* Difficulty modes. pat: patience, rush: arrival speed, tgt: sales target, gold: golden window (s), spoil: seconds before a batch boils over */
 const MODES={
- easy:{n:'ساده',d:'مشتری صبور، هدف سبک، حلقه‌ی طلایی طولانی',pat:1.35,rush:.9,tgt:.6,gold:6.5,spoil:40,loss:0,raw:1,hen:.85,more:9,hurry:5,coin:2},
- normal:{n:'معمولی',d:'همان بازی اصلی، قدم‌به‌قدم سخت‌تر',pat:1,rush:1,tgt:1,gold:5,spoil:25,loss:1,raw:1,hen:1,more:6,hurry:3,coin:3},
- hard:{n:'سخت',d:'مشتری عجول، مواد گران، هدف سنگین، سکه‌ی بیشتر',pat:.72,rush:1.2,tgt:1.25,gold:3.5,spoil:14,loss:3,raw:1.15,hen:1.2,more:4,hurry:2,coin:5}};
+ easy:{n:'ساده',d:'مشتری صبور، هدف سبک، حلقه‌ی طلایی طولانی',pat:1.35,rush:.9,tgt:.6,gold:6.5,spoil:40,loss:0,raw:1,hen:.85,more:9,hurry:5,coin:2,ask:6,fine:.5,strikes:5},
+ normal:{n:'معمولی',d:'همان بازی اصلی، قدم‌به‌قدم سخت‌تر',pat:1,rush:1,tgt:1,gold:5,spoil:25,loss:1,raw:1,hen:1,more:6,hurry:3,coin:3,ask:4,fine:1,strikes:3},
+ hard:{n:'سخت',d:'مشتری عجول، مواد گران، هدف سنگین، سکه‌ی بیشتر',pat:.72,rush:1.2,tgt:1.25,gold:3.5,spoil:14,loss:3,raw:1.15,hen:1.2,more:4,hurry:2,coin:5,ask:3,fine:2,strikes:2}};
 const WHERE=[['خانم آنوش','مجیدیه‌ی شمالی'],['موسیو آرمن','مجیدیه‌ی جنوبی'],['وارتان','زرکش'],['خانواده‌ی گارنیک','نارمک'],['ژوزف','حشمتیه'],['بچه‌های باشگاه','باشگاه آرارات، ونک']];
 const FOLK=[
  {n:'موسیو آرمن',coat:'#0a8f96',pants:'#274b6d',hair:'#d9d4cc',hat:'#0a5b66',st:'#d9d4cc'},
@@ -237,14 +242,16 @@ const FOLK=[
  {n:'استاد گارنیک',coat:'#5a8f3a',pants:'#6b4a2f',hair:'#eee7da',st:'#eee7da',gl:1},
  {n:'خانم سیرانوش',f:1,coat:'#1c74c9',pants:'#0f4a88',hair:'#e9e2d8',scarf:'#ff8fa8',gl:1},
  {n:'ادیک',coat:'#d8412f',pants:'#2a4d5e',hair:'#1f1512',cap:'#ffe08a',st:'#1f1512'}];
+/* Muslim neighbours: Keri may not sell to them. They share the looks above, so only the name tells. */
+const GUESTS=['رضا','سعید','حمید','مجتبی'],GUESTSF=['مریم','زهرا','سمیه'],GUESTDAY=2;
 const KERI={coat:'#fffaf0',vest:'#b3123f',pants:'#5a3a2a',hair:'#efe9df',hat:'#6b4427',st:'#efe9df',belly:1,big:1};
 const HEN={coat:'#23232b',jacket:1,shirt:'#ffffff',pants:'#2f4f86',hair:'#17110f',st:'#17110f',sh:1,big:1,chain:1};
 
 /* ---------- state ---------- */
 const fresh=()=>({v:1,mode:'normal',fails:0,day:1,t:0,money:60,coins:0,rep:0,goal:0,stock:{oghi:2,red:1,white:0,konyak:0},
  pots:Object.fromEntries(K.map(k=>[k,{on:!P[k].open,lv:1,s:0,p:0,r:0}])),up:Object.fromEntries(Object.keys(U).map(k=>[k,0])),
- hen:{cd:45,on:0},tel:{s:0,t:35},st:{load:0,serve:0,gold:0,hen:0,deliv:0,konyak:0,earn:0},ds:null,snd:1});
-const dayStats=()=>({sale:0,raw:0,ok:0,lost:0,coin:0});
+ hen:{cd:45,on:0},tel:{s:0,t:35},st:{load:0,serve:0,gold:0,hen:0,deliv:0,konyak:0,earn:0,tea:0},ds:null,snd:1});
+const dayStats=()=>({bad:0,tea:0,sale:0,raw:0,ok:0,lost:0,coin:0});
 let S=fresh(),cust=[],next=2.5,run=false,uid=0,boyT=0,henT=0,parts=[],bikeX=null,clock=0;
 const level=r=>{let l=1;while(r>=8*l*(l+1))l++;return l};
 const cap=()=>8+4*S.up.shelf,fest=()=>S.day%4===0?FEST[(S.day/4-1)%4]:null;
@@ -255,7 +262,7 @@ const upCost=k=>Math.round(P[k].up*1.75**(S.pots[k].lv-1)/10)*10;
 const open=()=>K.filter(k=>S.pots[k].on),GOLD=()=>M().gold+.8*S.up.ring;
 /* every day is a stage; heat climbs from 0 towards 1 as stages go by */
 const M=()=>MODES[S.mode]||MODES.normal,heat=()=>1-Math.exp(-(S.day-1)/10);
-const target=(d=S.day)=>{const v=TARGET(d)*M().tgt*(S.mode=='hard'?1:1-.12*Math.min(3,S.fails));return Math.round(v/(v<1000?10:v<1e4?100:1000))*(v<1000?10:v<1e4?100:1000)};
+const target=(d=S.day)=>{const v=TARGET(d)*(d<GUESTDAY?1:.87)*M().tgt*(S.mode=='hard'?1:1-.12*Math.min(3,S.fails));return Math.round(v/(v<1000?10:v<1e4?100:1000))*(v<1000?10:v<1e4?100:1000)};
 const TGT=[500,1200,2200,3800,5500,8500,12000,17000,22000,26000,31000,36000,40000,44000,48000,52000,55000,58000,61000,64000],TARGET=d=>TGT[d-1]||66000;
 const patience=()=>M().pat*(1-.68*heat());
 const henCd=()=>Math.round((180-20*S.up.hcd)*M().hen);
@@ -304,22 +311,36 @@ function tapPot(k){if(!run)return;const p=S.pots[k];
  if(p.s==0){if(fire(k))play('fire');else{toast(`پول ${P[k].raw} نداری`);play('no')}}
  else if(p.s==2){const r=collect(k);if(r){play(r>1?'gold':'clink');r>1&&S.st.gold%5&&toast('سرِ وقت! یک بطری اضافه',1300)}else{toast('قفسه جا ندارد');play('no')}}
  else toast(`${P[k].n} هنوز آماده نیست`,1100)}
-function serve(c,hen){if(!c||c.s!=1)return;if(!has(c.it)){if(!hen){const m=c.it.filter(([k,q])=>S.stock[k]<q).map(([k,q])=>`${fa(q-S.stock[k])} بطری ${P[k].n}`).join(' و ');toast('کم داری: '+m);play('no');c.el.classList.remove('shake');void c.el.offsetWidth;c.el.classList.add('shake')}return}
+function serve(c,hen){if(!c||c.s!=1)return;if(!c.known){if(hen)c.known=1;else return ask(c)}if(hen&&c.guest)return refuse(c,1);if(!has(c.it)){if(!hen){const m=c.it.filter(([k,q])=>S.stock[k]<q).map(([k,q])=>`${fa(q-S.stock[k])} بطری ${P[k].n}`).join(' و ');toast('کم داری: '+m);play('no');c.el.classList.remove('shake');void c.el.offsetWidth;c.el.classList.add('shake')}return}
+ if(c.guest)return caught(c);
  let v=worth(c.it);const f=c.w/c.W;if(f>.55)v*=1.25;if(c.hurry)v*=1.5;
  c.it.forEach(([k,q])=>{S.stock[k]-=q;S.rep+=q;if(k=='konyak')S.st.konyak+=q;fly(bottle(k,34),$('sh_'+k),c.el,q)});
  v=Math.round(v);earn(v);S.st.serve++;S.ds.ok++;
  fly(note(30),c.el,$('mon'),3);if(f>.55&&R()<.3){addCoin(1);fly(coin(26),c.el,$('coi'),1)}
- float_('+'+mon(v),c.x,L.gy-L.ch-10);play('coin');c.s=2;c.happy=1;c.el.remove();dirty=1}
+ float_('+'+mon(v),c.x,L.gy-L.ch-10);play('coin');c.s=2;c.happy=1;drop(c);dirty=1}
 function henrik(){if(!run)return;if(S.hen.on>0)return;if(S.hen.cd>0){toast(`هنریک ${fa(Math.ceil(S.hen.cd))} ثانیه‌ی دیگر می‌رسد`);return}
  S.hen.on=15+4*S.up.hdur;S.hen.cd=henCd();S.st.hen++;henT=0;open().forEach(k=>{S.stock[k]=Math.min(cap(),S.stock[k]+3);fly(bottle(k,40),$('bHen'),$('sh_'+k),3)});
  $('henBan').classList.add('on');setTimeout(()=>$('henBan').classList.remove('on'),1100);toast('هنریک رسید و صندوق عقب پیکان پر است!');play('hen');confetti()}
 function newCust(){const free=[0,1,2].filter(i=>!cust.some(c=>c.slot==i&&c.s<2));if(!free.length)return;const lv=level(S.rep),o=open(),f=fest()||{};
  const used=cust.map(c=>c.who),w=pick(FOLK.filter(x=>!used.includes(x)));const it=[],n=o.length>1&&R()<.25+lv*.05?2:1,b=[...o];
  for(let i=0;i<n;i++){const k=b.splice(R()*b.length|0,1)[0];it.push([k,1+(R()*Math.min(1.500+lv*.45,5)|0)+(f.more||0)+Math.min(3,S.day/M().more|0)])}
- const hurry=S.day>=M().hurry&&R()<.12+.18*heat(),W=(34+it.length*8)*(1+.12*S.up.lamp)*patience()*(hurry?.55:1);const c={hurry,who:w,slot:pick(free),x:-60,s:0,it,w:W,W,ph:R()*9,id:++uid};cust.push(c)}
-function mkOrd(c){const e=document.createElement('button');e.className='ord'+(c.hurry?' hurry':'');e.innerHTML=`<div class="its">${c.it.map(([k,q])=>`<span data-k="${k}">${bottle(k,32)}${fa(q)}</span>`).join('')}</div><small></small><div class="bar"><i></i></div>`;
- e.setAttribute('aria-label',`${c.who.n}${c.hurry?' (عجله دارد)':''}: ${c.it.map(([k,q])=>fa(q)+' '+P[k].n).join('، ')}`);e.onclick=()=>serve(c);c.el=e;$('ords').append(e);placeOrd(c)}
-function placeOrd(c){if(c.el){c.el.style.left=slotX(c.slot)-(L.nar?42:62)+'px';c.el.style.bottom=L.H-(L.gy-L.ch-14)+'px'}}
+ const hurry=S.day>=M().hurry&&R()<.12+.18*heat(),W=(34+it.length*8)*(1+.12*S.up.lamp)*patience()*(hurry?.55:1);const guest=S.day>=GUESTDAY&&R()<.16+.14*heat(),nm=guest?pick(w.f?GUESTSF:GUESTS):w.n,known=S.day<M().ask||R()<.45;const c={guest,nm,known,hurry,who:w,slot:pick(free),x:-60,s:0,it,w:W,W,ph:R()*9,id:++uid};cust.push(c)}
+function mkOrd(c){const e=document.createElement('button');e.className='ord'+(c.hurry?' hurry':'');e.innerHTML=`<div class="its">${c.it.map(([k,q])=>`<span data-k="${k}">${bottle(k,32)}${fa(q)}</span>`).join('')}</div><small class="nm"></small><small class="st"></small><div class="bar"><i></i></div>`;
+ e.setAttribute('aria-label',`${c.known?c.nm:'مشتری ناشناس، اسمش را بپرس'}${c.hurry?' (عجله دارد)':''}: ${c.it.map(([k,q])=>fa(q)+' '+P[k].n).join('، ')}`);e.onclick=()=>serve(c);c.el=e;$('ords').append(e);
+ if(S.day>=GUESTDAY){const n=document.createElement('button');n.className='no';n.innerHTML=TEA+'رد کن';n.setAttribute('aria-label','به این مشتری نفروش و چای تعارف کن');n.onclick=()=>refuse(c);c.no=n;$('ords').append(n)}
+ if(c.guest&&!S.st.met){S.st.met=1;toast('از امروز همسایه‌ی مسلمان هم می‌آید. اسم را نگاه کن؛ به او نفروش، «رد کن» را بزن',6000)}placeOrd(c)}
+const TEA='<svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M3 2h12q-3 6-1 11 1 5-5 5t-5-5q2-5-1-11z" fill="#d9601a" stroke="#fff" stroke-width="1.8"/><path d="M2 20.500h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
+function drop(c){c.el&&c.el.remove();c.no&&c.no.remove()}
+function ask(c){c.known=1;c.el.setAttribute('aria-label',`${c.nm}: ${c.it.map(([k,q])=>fa(q)+' '+P[k].n).join('، ')}`);toast(c.guest?`«سلام دایی، ${c.nm} هستم.»`:`«بارِو دایی! ${c.nm} هستم.»`,1700);play('clink')}
+/* turning a customer away with a glass of tea */
+function refuse(c,hen){if(!c||c.s!=1)return;c.s=2;drop(c);dirty=1;
+ if(c.guest){c.happy=1;c.tea=1;S.st.tea++;S.ds.tea++;S.rep+=1;float_('چای مهمان دایی',c.x,L.gy-L.ch-10);if(!hen)play('clink');
+  if(S.st.tea%4==0){addCoin(1);toast('چهار بار درست تشخیص دادی: یک سکه')}else if(!hen)toast(`«شرمنده ${c.nm} جان، به تو نمی‌فروشم. چای مهمان منی.»`)}
+ else{c.happy=0;S.ds.lost++;S.rep=Math.max(0,S.rep-2);toast(`${c.nm} ارمنی بود و دلخور رفت`);play('no')}}
+/* sold to a Muslim neighbour: goods confiscated, a fine and a warning */
+function caught(c){const f=Math.min(S.money,Math.round(worth(c.it)*M().fine));c.it.forEach(([k,q])=>{S.stock[k]-=q});S.money-=f;S.ds.fine=(S.ds.fine||0)+f;S.ds.bad++;S.rep=Math.max(0,S.rep-3);c.s=2;c.happy=1;drop(c);dirty=1;play('no');float_('جریمه '+mon(f),c.x,L.gy-L.ch-10);
+ if(S.ds.bad>=M().strikes)endDay(1);else toast(`${c.nm} مسلمان بود! جریمه شدی. اخطار ${fa(S.ds.bad)} از ${fa(M().strikes)}`,3200)}
+function placeOrd(c){if(c.no){c.no.style.left=slotX(c.slot)-39+'px';c.no.style.top=L.gy-(L.nar?26:18)+'px'}if(c.el){c.el.style.left=slotX(c.slot)-(L.nar?42:62)+'px';c.el.style.bottom=L.H-(L.gy-L.ch-14)+'px'}}
 function newTel(){const o=open(),lv=level(S.rep),it=[],b=[...o];for(let i=0;i<Math.min(2,o.length);i++){const k=b.splice(R()*b.length|0,1)[0];it.push([k,Math.min(cap(),2+(R()*(2+lv*.7)|0))])}
  S.tel={s:1,t:22,who:pick(WHERE),it,pay:Math.round(worth(it)*1.45)};play('ring')}
 function telGo(){S.tel.it.forEach(([k,q])=>{S.stock[k]-=q;fly(bottle(k,34),$('sh_'+k),$('bTel'),q)});S.tel.s=3;S.tel.t=S.tel.T=trip(S.up.bike);dirty=1}
@@ -333,23 +354,24 @@ function tick(dt){clock+=dt;S.t+=dt;const h=S.hen.on>0,sp=h?3:1;
  next-=dt;if(next<=0&&S.t<DAY-9){newCust();next=Math.max(3.2,8.5-level(S.rep)*.45)*(.7+R()*.6)/((fest()||{}).rush||1)/M().rush/(1+.9*heat())}
  const v=L.W*.55;
  for(const c of cust){const X=slotX(c.slot);if(c.s==0){c.x=Math.min(X,c.x+v*dt);if(c.x>=X){c.s=1;mkOrd(c)}}
-  else if(c.s==1){c.x=X;if(!h)c.w-=dt;if(c.w<=0){c.s=2;c.happy=0;c.el.remove();S.ds.lost++;S.rep=Math.max(0,S.rep-M().loss);toast(`${c.who.n} خسته شد و رفت`)}}
+  else if(c.s==1){c.x=X;if(!h)c.w-=dt;if(c.w<=0){c.s=2;c.happy=0;drop(c);if(!c.guest){S.ds.lost++;S.rep=Math.max(0,S.rep-M().loss);toast(`${c.nm} خسته شد و رفت`)}}}
   else c.x-=v*dt}
  cust=cust.filter(c=>c.s<2||c.x>-70);
- if(h&&(henT+=dt)>.9){henT=0;const c=cust.find(c=>c.s==1&&has(c.it));if(c)serve(c,1)}
+ if(h&&(henT+=dt)>.9){henT=0;const c=cust.find(c=>c.s==1&&(c.guest||has(c.it)));if(c)serve(c,1)}
  const t=S.tel;if(t.s==0){t.t-=dt;if(t.t<=0)newTel()}
  else if(t.s==1){t.t-=dt;ringT+=dt;if(ringT>2.2){ringT=0;play('ring')}if(t.t<=0)S.tel={s:0,t:22}}
  else if(t.s==3){t.t-=dt;if(t.t<=0){earn(t.pay);S.st.deliv++;S.ds.ok++;t.it.forEach(([k,q])=>{S.rep+=q;if(k=='konyak')S.st.konyak+=q});if(R()<.6)addCoin(1);toast(`پیک از ${t.who[1]} برگشت: ${mon(t.pay)} تومان`);fly(note(30),$('bTel'),$('mon'),4);play('coin');S.tel={s:0,t:26+R()*18}}}
  const g=GOALS[S.goal];if(g&&g[1](S)>=g[2]){S.goal++;addCoin(g[3]);toast(`آفرین دایی! ${fa(g[3])} سکه جایزه`,2800);play('gold');fly(coin(28),$('goal'),$('coi'),g[3]);if(!GOALS[S.goal])toast('حالا همه‌ی تهران دایی را می‌شناسند!',5000)}
  for(const p of parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g||0)*dt}parts=parts.filter(p=>p.t<p.l);
  if(S.t>=DAY)endDay()}
-function endDay(){const d=S.ds,g=target(),win=d.sale>=g,bonus=M().coin+(S.day/4|0);
- $('daT').textContent=win?`مرحله‌ی ${fa(S.day)} را بردی!`:`مرحله‌ی ${fa(S.day)} ماند برای دوباره`;
- $('daB').innerHTML=[['هدف فروش',mon(g)],['فروش تو',mon(d.sale)],['خرج مواد اولیه',mon(d.raw)],['سفارش راه‌افتاده',fa(d.ok)],['مشتری ازدست‌رفته',fa(d.lost)],[win?'سکه، با جایزه‌ی مرحله':'سکه',fa(d.coin+(win?bonus:0))]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+`<dt class="sum">سود</dt><dd class="sum">${d.sale<d.raw?'منفی ':''}${mon(Math.abs(d.sale-d.raw))} تومان</dd>`;
- cust.forEach(c=>c.el&&c.el.remove());cust=[];if(win){S.coins+=bonus;S.day++;S.fails=0}else S.fails++;S.t=0;S.ds=dayStats();next=2;
+function endDay(shut){const d=S.ds,g=target(),win=!shut&&d.sale>=g,bonus=M().coin+(S.day/4|0);
+ $('daT').textContent=shut?'زیرزمین پلمب شد!':win?`مرحله‌ی ${fa(S.day)} را بردی!`:`مرحله‌ی ${fa(S.day)} ماند برای دوباره`;
+ $('daB').innerHTML=[['هدف فروش',mon(g)],['فروش تو',mon(d.sale)],['خرج مواد اولیه',mon(d.raw)],['سفارش راه‌افتاده',fa(d.ok)],['مشتری ازدست‌رفته',fa(d.lost)],...(d.tea||d.bad?[['همسایه‌ی مسلمان، مهمان چای',fa(d.tea)]]:[]),...(d.bad?[['فروش اشتباهی، جریمه',`${fa(d.bad)}، ${mon(d.fine||0)}`]]:[]),[win?'سکه، با جایزه‌ی مرحله':'سکه',fa(d.coin+(win?bonus:0))]].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+`<dt class="sum">سود</dt><dd class="sum">${d.sale<d.raw+(d.fine||0)?'منفی ':''}${mon(Math.abs(d.sale-d.raw-(d.fine||0)))} تومان</dd>`;
+ cust.forEach(c=>drop(c));cust=[];if(win){S.coins+=bonus;S.day++;S.fails=0}else S.fails++;S.t=0;S.ds=dayStats();next=2;
  const f=fest(),n=[`<b>مرحله‌ی ${fa(S.day)}، هدف: ${mon(target())} تومان</b>`];
+ if(shut)n.push(`${fa(d.bad)} بار به مسلمان فروختی. قبل از تحویل اسم را نگاه کن؛ اگر معلوم نبود، روی سفارش بزن تا دایی بپرسد.`);
  if(!win)n.push('پول و وسایلت سر جایش است. قبل از شروع، از کسب‌وکار چیزی بخر.'+(S.mode=='hard'?'':S.fails<4?' هدف هم کمی سبک‌تر شد.':''));
- else{if(S.day==M().hurry)n.push('از این به بعد مشتری عجول هم می‌آید: حاشیه‌ی قرمز، وقت کم، پول یک‌ونیم برابر.');if(S.day%M().more==0&&S.day/M().more<4)n.push('سفارش‌ها یک بطری بزرگ‌تر شدند.');n.push('مشتری‌ها تندتر می‌آیند و کم‌حوصله‌ترند.')}
+ else{if(S.day==GUESTDAY)n.push('از امروز همسایه‌ی مسلمان هم سراغت می‌آید. از قیافه معلوم نیست، اسم را نگاه کن. به او نفروش: «رد کن» را بزن تا دایی چای تعارفش کند.');if(S.day==M().ask)n.push('بعضی‌ها دیگر اسمشان را نمی‌گویند. اول روی سفارش بزن تا دایی بپرسد.');if(S.day==M().hurry)n.push('از این به بعد مشتری عجول هم می‌آید: حاشیه‌ی قرمز، وقت کم، پول یک‌ونیم برابر.');if(S.day%M().more==0&&S.day/M().more<4)n.push('سفارش‌ها یک بطری بزرگ‌تر شدند.');n.push('مشتری‌ها تندتر می‌آیند و کم‌حوصله‌ترند.')}
  if(f)n.push(`<b>${f.n} <span class="arm" lang="hy">${f.a}</span></b>: ${f.d}`);else if(S.day%4==3)n.push('مرحله‌ی بعدش جشن است، قفسه را پر کن.');
  $('daN').innerHTML=n.join('<br>');$('bNext').textContent=win?'برو مرحله‌ی بعد':'دوباره امتحان کن';
  save();dirty=1;run=false;$('dDay').showModal()}
@@ -382,7 +404,7 @@ function tel(){const t=S.tel;if(!run||t.s==0||t.s==3)return;const ok=has(t.it);
 $('bTel').onclick=tel;$('bHen').onclick=henrik;$('bShop').onclick=()=>{if(run){shop();show('dShop')}};$('bPause').onclick=()=>{if(run)show('dPause')};$('bPause').innerHTML=ln(I.pause);
 const sndUI=()=>{$('bSnd').innerHTML=ln(S.snd?I.snd:I.mute);$('bSnd').setAttribute('aria-pressed',!!S.snd)};
 $('bSnd').onclick=()=>{S.snd=S.snd?0:1;audio();if(bus)bus.gain.value=S.snd?.5:0;sndUI();save()};
-addEventListener('keydown',e=>{if(!run||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code;if(/^Digit[1-4]$/.test(c))tapPot(K[c[5]-1]);else if(c=='KeyQ'||c=='KeyW'||c=='KeyE'){const i='QWE'.indexOf(c[3]);serve(cust.find(x=>x.slot==2-i&&x.s==1))}else if(c=='KeyT')tel();else if(c=='KeyH')henrik();else if(c=='KeyB')$('bShop').click();else if(c=='KeyP')$('bPause').click()});
+addEventListener('keydown',e=>{if(!run||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code;if(/^Digit[1-4]$/.test(c))tapPot(K[c[5]-1]);else if(c=='KeyQ'||c=='KeyW'||c=='KeyE'){const i='QWE'.indexOf(c[3]);serve(cust.find(x=>x.slot==2-i&&x.s==1))}else if(c=='KeyA'||c=='KeyS'||c=='KeyD'){const x=cust.find(x=>x.slot==2-'ASD'.indexOf(c[3])&&x.s==1);if(x&&x.no)refuse(x)}else if(c=='KeyT')tel();else if(c=='KeyH')henrik();else if(c=='KeyB')$('bShop').click();else if(c=='KeyP')$('bPause').click()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(run)show('dPause')}});
 
 /* ---------- interface ---------- */
@@ -391,7 +413,7 @@ K.forEach(k=>{const b=document.createElement('button');b.innerHTML=`<div class="
 const set=(e,t)=>{if(e._t!==t){e._t=t;e.innerHTML=t}},cls=(e,c,on)=>e.classList.toggle(c,!!on);
 function ui(){const lv=level(S.rep),a=8*lv*(lv-1),b=8*lv*(lv+1);
  set($('mon'),note()+mon(S.money));set($('coi'),coin()+fa(S.coins));
- set($('dayT'),`مرحله ${fa(S.day)}${L.nar?'':'، '+M().n}`);$('dayBar').style.width=S.t/DAY*100+'%';
+ set($('dayT'),`مرحله ${fa(S.day)}${S.ds.bad?`، اخطار ${fa(S.ds.bad)}`:L.nar?'':'، '+M().n}`);$('dayBar').style.width=S.t/DAY*100+'%';
  set($('lvT'),`شهرت ${fa(lv)}${L.nar?'':'، '+RANK[Math.min(6,(lv-1)/1.500|0)]}`);$('lvBar').style.width=(S.rep-a)/(b-a)*100+'%';
  const tg=target(),got=S.ds.sale;set($('tgT'),got>=tg?`هدف ${mon(tg)}: رسیدی`:`هدف: ${mon(got)} از ${mon(tg)}`);$('tgBar').style.width=Math.min(100,got/tg*100)+'%';cls($('tgBox'),'done',got>=tg);
  const g=GOALS[S.goal];set($('goalT'),g?`کار بعدی: ${g[0]}${g[2]>1?` (${fa(Math.min(g[2],g[1](S)))} از ${fa(g[2])})`:''}`:'همه‌ی کارها تمام شد. دایی تهران خودتی!');set($('goalR'),g?coin(17)+fa(g[3]):'');
@@ -400,7 +422,7 @@ function ui(){const lv=level(S.rep),a=8*lv*(lv-1),b=8*lv*(lv+1);
   bar.style.width=(gold?100-p.r/GOLD()*100:p.p*100)+'%';bar.style.background=gold?'#b3123f':'#007f86';
   cls(e,'lock',!p.on);cls(e,'gold',gold);cls(e,'ready',p.s==2&&!gold);cls(e,'hint',S.day==1&&S.st.load<3&&p.on&&p.s!=1&&(k=='oghi'||p.s==2));
   const s=$('sh_'+k);set(s.querySelector('span'),`${fa(S.stock[k])}<small style="display:inline"> از ${fa(cap())}</small>`);cls(s,'off',!p.on);set(s.querySelector('p>small'),L.nar?'':q.n)}
- for(const c of cust)if(c.s==1){const ok=has(c.it),f=c.w/c.W;cls(c.el,'ok',ok);cls(c.el,'mad',f<.3);cls(c.el,'hint',ok&&S.st.serve<3);set(c.el.querySelector('small'),ok?(c.hurry?'زود باش!':'تحویل بده'):c.hurry?'عجله دارد':L.nar?'منتظر':c.who.n);c.el.querySelector('i').style.width=f*100+'%';c.el.querySelectorAll('[data-k]').forEach((s,i)=>cls(s,'no',S.stock[c.it[i][0]]<c.it[i][1]))}
+ for(const c of cust)if(c.s==1){const ok=has(c.it),f=c.w/c.W;cls(c.el,'ok',ok&&c.known);cls(c.el,'who',!c.known);set(c.el.querySelector('.nm'),c.known?(L.nar?c.nm.split(' ').pop():c.nm):L.nar?'ناشناس':'اسمش چیست؟');cls(c.el,'mad',f<.3);cls(c.el,'hint',ok&&S.st.serve<3);set(c.el.querySelector('.st'),!c.known?'بپرس':ok?(c.hurry?'زود باش!':'تحویل بده'):c.hurry?'عجله دارد':'منتظر');c.el.querySelector('i').style.width=f*100+'%';c.el.querySelectorAll('[data-k]').forEach((s,i)=>cls(s,'no',S.stock[c.it[i][0]]<c.it[i][1]))}
  const t=S.tel;cls($('bTel'),'ring',t.s==1||(t.s==2&&has(t.it)));$('bTel').disabled=t.s==0||t.s==3;
  set($('bTel'),ln(I.tel)+`<span>تلفن<small>${['ساکت است','زنگ می‌زند!',t.s==2&&has(t.it)?'آماده، بفرست':'کم داری',`پیک: ${fa(Math.ceil(t.t))} ثانیه`][t.s]}</small></span>`);
  const h=S.hen;cls($('bHen'),'go',h.on<=0&&h.cd<=0);if(!$('bHen').firstChild)$('bHen').innerHTML=`<i></i>${face(42)}<span>هنریک<small></small></span>`;
@@ -503,7 +525,7 @@ function person(c,x,y,h,o,t,q={}){const b=RM?0:Math.sin(t*2.6+(q.ph||0))*1.1,wk=
  if(o.st)pa(c,`M0 -74Q-6 -77 -12 -71Q-6 -68.500 0 -71Q6 -68.500 12 -71Q6 -77 0 -74z`,o.st,mix(o.st,'#3b0a1c',.35),.8);
  if(q.mad){c.strokeStyle='#8a2a1c';c.lineWidth=1.8;c.beginPath();c.arc(0,-65.5,3.5,Math.PI+.4,-.4);c.stroke()}else pa(c,o.f?'M-4.500 -71Q0 -65.500 4.500 -71z':'M-4 -69.500Q0 -65 4 -69.500z',o.f?'#d3123f':'#8a2a1c');
  c.restore()}
-function miniBottle(c,k){const p=P[k];pa(c,'M-1.700 -17H1.700V-11Q4.500 -9 4.500 -5V5H-4.500V-5Q-4.500 -9 -1.700 -11z',p.c,'#3b0a1c',1);c.fillStyle='#fff6e3';c.fillRect(-3,-3,6,5)}
+function miniBottle(c,k){if(k=='tea'){pa(c,'M-4.500 -9H4.500Q2.500 -4 4 0Q4 4 0 4T-4 0Q-2.500 -4 -4.500 -9z','#d9601a','#fff',1.4);pa(c,'M-6 5.500H6','','#fff',2);return}const p=P[k];pa(c,'M-1.700 -17H1.700V-11Q4.500 -9 4.500 -5V5H-4.500V-5Q-4.500 -9 -1.700 -11z',p.c,'#3b0a1c',1);c.fillStyle='#fff6e3';c.fillRect(-3,-3,6,5)}
 /* the four pots: 100x100 box, base at y=0 */
 const POT={
 oghi(c,p,t,lv){const on=p.s==1;c.fillStyle='#7a5648';c.fillRect(-42,-12,50,12);c.fillStyle='#5d3b32';for(let i=0;i<4;i++)c.fillRect(-42+i*13,-12,1.5,12);rr(c,-30,-11,26,11,[8,8,0,0],'#3b0a1c');
@@ -543,9 +565,9 @@ function draw(){const now=performance.now()/1000;if(!RM)T+=Math.min(.1,now-lastD
  /* bunting: lamp upgrade and feast days */
  const x0=W-hw,n=S.up.lamp;if(n||fest()){const y0=gy*(nar?.31:.25),e=W-hw*.02,span=n?Math.max(.45,n/5):1,X0=fest()?0:x0-(x0*.55)*span;c.strokeStyle='#3b0a1c';c.lineWidth=1.500;c.beginPath();const cnt=Math.round((e-X0)/(nar?20:30));const pt=i=>{const u=i/cnt;return[X0+(e-X0)*u,y0+Math.sin((u*3%1)*Math.PI)*gy*.07]};for(let i=0;i<=cnt;i++){const[x,y]=pt(i);c[i?'lineTo':'moveTo'](x,y)}c.stroke();for(let i=0;i<=cnt;i++){const[x,y]=pt(i),k=['#ff4f6d','#ffc531','#25c9c0','#ffffff'][i%4];if(fest()){c.fillStyle=k;c.beginPath();c.moveTo(x-6,y);c.lineTo(x+6,y);c.lineTo(x,y+13);c.fill()}else{if(night)el(c,x,y+5,9,9,k+'50');el(c,x,y+5,nar?3.500:5,nar?4:6,k)}}}
  /* Keri */
- const h=S.hen.on>0,first=cust.find(q=>q.s==1&&has(q.it));person(c,x0+hw*(nar?h?.7:.34:.45),gy+4,ch*1.120,KERI,T,{wave:h,hold:first?first.it[0][0]:0,flip:1});
+ const h=S.hen.on>0,first=cust.find(q=>q.s==1&&q.known&&!q.guest&&has(q.it));person(c,x0+hw*(nar?h?.7:.34:.45),gy+4,ch*1.120,KERI,T,{wave:h,hold:first?first.it[0][0]:0,flip:1});
  if(S.up.boy)person(c,W-hw*(nar?.06:.09),gy+5,ch*(nar?.66:.78),{coat:'#ffb21a',pants:'#007f86',hair:'#5a2a18'},T,{ph:2,flip:1});
- for(const q of cust)person(c,q.x,gy+5,ch,q.who,T,{ph:q.ph,walk:q.s!=1,flip:q.s==2,mad:q.s==2?!q.happy:q.w/q.W<.3,hold:q.s==2&&q.happy?q.it[0][0]:0});
+ for(const q of cust)person(c,q.x,gy+5,ch,q.who,T,{ph:q.ph,walk:q.s!=1,flip:q.s==2,mad:q.s==2?!q.happy:q.w/q.W<.3,hold:q.s==2&&q.happy?(q.tea?'tea':q.it[0][0]):0});
  const ry=sh-7,rs=nar?.62:1;
  if(h){const D_=15+4*S.up.hdur,e=D_-S.hen.on,park=nar?W*.42:W*.56,cx=e<1.200?-80+(park+80)*(1-(1-e/1.200)**2):S.hen.on<1.200?park+(W+80-park)*(1-S.hen.on/1.200)**2:park;paykan(c,cx,ry,rs*(nar?1.050:1.250),T);if(e>1&&S.hen.on>1)person(c,x0-(nar?-2:34),gy+8,ch*1.200,HEN,T*1.500,{wave:1,hold:open()[(T*1.200|0)%open().length]})}
  const t=S.tel;if(t.s==3){const u=1-t.t/t.T,d=u<.18?1:u>.82?-1:0;if(d){const v=d>0?u/.18:(1-u)/.18;rider(c,x0+hw*.4-(x0+hw*.4+50)*v,ry,rs*1.100,T,S.up.bike>1,d>0?-1:1)}}
@@ -561,7 +583,7 @@ function draw(){const now=performance.now()/1000;if(!RM)T+=Math.min(.1,now-lastD
  for(const p of parts){c.globalAlpha=clamp((p.l-p.t)*3,0,1);if(p.txt){c.font=`400 ${nar?20:26}px Lalezar,Vazirmatn,sans-serif`;c.textAlign='center';c.direction='rtl';c.lineWidth=5;c.strokeStyle='#7d0a2c';c.lineJoin='round';c.strokeText(p.txt,p.x,p.y);c.fillStyle='#fff';c.fillText(p.txt,p.x,p.y)}else if(p.sq){c.fillStyle=p.c;c.fillRect(p.x,p.y,p.r*2,p.r*(1+Math.sin(p.t*9+p.x)))}else el(c,p.x,p.y,p.r,p.r,p.c)}c.globalAlpha=1}
 function poster(c){c.scale(2,2);el(c,160,150,120,120,'#ffb21a');el(c,160,150,92,92,'#ffd15c');person(c,160,232,205,KERI,0,{hold:'red'});c.save();c.translate(62,150);c.scale(.9,.9);POT.oghi(c,{s:0,p:0},0,2);c.restore();c.save();c.translate(262,150);c.scale(.86,.86);POT.red(c,{s:1,p:.5},.3,2);c.restore()}
 function resize(){const r=$('stage').getBoundingClientRect(),W=r.width,H=r.height;if(!W||!H)return;D=Math.min(2,devicePixelRatio||1);const nar=W<640,sh=Math.round(H*(nar?.5:.54));
- const road=nar?26:40,ch=clamp(sh*.4,72,150),hw=nar?Math.max(112,W*.3):clamp(W*.32,230,400);
+ const road=nar?26:40,ch=Math.min(clamp(sh*.4,72,150),Math.max(46,sh-road-122)),hw=nar?Math.max(112,W*.3):clamp(W*.32,230,400);
  L={W,H,nar,sh,road,gy:sh-road-6,ch,hw,cells:[]};const cols=nar?2:4,rows=nar?2:1,cw=W/cols,hh=(H-sh)/rows;
  $('toast').style.top=sh-(nar?14:18)+'px';K.forEach((k,i)=>{const cx=(cols-1-i%cols)*cw,cy=sh+(i/cols|0)*hh;const c={x:cx,y:cy,w:cw,h:hh,px:cx+(nar?cw*.76:cw/2),py:cy+hh-(nar?16:78),s:nar?Math.min(cw*.44,hh*.74):Math.min(cw*.7,hh-108)};L.cells.push(c);const e=potEl[k].style;e.left=cx+'px';e.top=cy+'px';e.width=cw+'px';e.height=hh+'px'});
  cls($('stage'),'narrow',nar);for(const c of[cv,bg,fg]){c.width=W*D;c.height=H*D}cust.forEach(placeOrd);scenery();ui();draw()}
@@ -572,12 +594,12 @@ document.fonts&&document.fonts.ready.then(()=>{scenery()});
 let last=0,sv_=0;
 function frame(n){const dt=Math.min(.1,(n-last)/1000||0);last=n;if(run){tick(dt);sv_+=dt;if(sv_>4){sv_=0;save()}ui()}draw();requestAnimationFrame(frame)}
 function begin(d){let o=d&&d.save;if(!o)try{o=JSON.parse(localStorage.getItem('keri1'))}catch(e){}
- load(o);S.ds=S.ds||dayStats();const old=S.st.load>0;$('bNew').hidden=!old;$('bGo').textContent=old?`ادامه از مرحله‌ی ${fa(S.day)}`:'درِ خانه را باز کن';
+ load(o);S.ds={...dayStats(),...(S.ds||{})};const old=S.st.load>0;$('bNew').hidden=!old;$('bGo').textContent=old?`ادامه از مرحله‌ی ${fa(S.day)}`:'درِ خانه را باز کن';
  if(!MODES[S.mode])S.mode='normal';modeUI();sndUI();resize();ui();$('stPic').innerHTML='';const c=document.createElement('canvas');c.width=640;c.height=300;c.style.cssText='position:static;width:320px;height:150px;max-width:100%;display:block;margin:auto';c.setAttribute('aria-hidden','true');$('stPic').append(c);poster(c.getContext('2d'));$('dStart').showModal();requestAnimationFrame(frame)}
 $('bGo').onclick=()=>{audio();$('dStart').close();if(!S.st.load)toast('سلام دایی! اول روی «عرق کشمش» بزن تا دیگ گرم شود.',5000)};
-$('bNew').onclick=()=>{const s=S.snd,m=S.mode;S=fresh();S.snd=s;S.mode=m;S.ds=dayStats();cust.forEach(c=>c.el&&c.el.remove());cust=[];next=2.5;scenery();$('bGo').click()};
+$('bNew').onclick=()=>{const s=S.snd,m=S.mode;S=fresh();S.snd=s;S.mode=m;S.ds=dayStats();cust.forEach(drop);cust=[];next=2.5;scenery();$('bGo').click()};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({save:S}));
-window.keri={target,MODES,get S(){return S},tick,tapPot,serve,get cust(){return cust},ui,draw,scenery,get tel(){return S.tel},telGo,has,upCost,raw,level,P,U,K,henrik,run:v=>run=v};
+window.keri={refuse,ask,newCust,target,MODES,get S(){return S},tick,tapPot,serve,get cust(){return cust},ui,draw,scenery,get tel(){return S.tel},telGo,has,upCost,raw,level,P,U,K,henrik,run:v=>run=v};
 if(hot&&hot.ready)hot.ready(begin);else begin(hot&&hot.data||{});
 }
 </script>
