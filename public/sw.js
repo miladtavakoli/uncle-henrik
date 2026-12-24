@@ -32,7 +32,7 @@ self.addEventListener('fetch', (e) => {
 });
 async function answer(request) {
   const cache = await caches.open(CACHE);
-  const page = request.mode === 'navigate';
+  const page = request.mode === 'navigate' && /\/(index\.html)?$/.test(new URL(request.url).pathname);
   const saved = () => cache.match(page ? './' : request, { ignoreSearch: true });
   if (STAMPED) return (await saved()) || fetch(request);
   try {

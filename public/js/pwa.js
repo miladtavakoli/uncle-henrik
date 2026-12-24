@@ -103,7 +103,9 @@ export function setupPwa(onBack) {
       () => {},
     );
   }
-  if (installed) return actLikeApp(onBack);
+  if (installed) actLikeApp(onBack);
+  /* A shortcut looks installed too, and its owner still needs the real Android app. */
+  if (installed && (inApk || !/Android/.test(agent))) return;
   offerInstall();
   if (isIOS) addSplash();
 }
