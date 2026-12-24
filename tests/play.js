@@ -139,6 +139,7 @@ async function screen(browser, name, width, height) {
       keri.state.S.up.door = 5;
       want((c) => c.guest);
       const g = C;
+      g.wait = g.waitMax = 99;
       for (let i = 0; i < 200 && g.s === 1; i++) keri.game.tick(0.1);
       keri.state.S.up.door = 0;
       return g.tea;
@@ -279,7 +280,7 @@ async function installSteps(browser) {
       'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
       'Add to Home Screen',
     ],
-    android: ['Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36', 'keri.apk'],
+    android: ['Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36', 'فایل APK'],
     telegram: ['Mozilla/5.0 (Linux; Android 14; Pixel 8; wv) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36', 'Chrome'],
   };
   for (const [name, [userAgent, text]] of Object.entries(agents)) {
@@ -291,6 +292,19 @@ async function installSteps(browser) {
     const ok = (await page.locator('#dInstall[open] #inB').innerText()).includes(text);
     if (!ok) failed++;
     console.log(ok ? 'PASS' : 'FAIL', name, 'install steps');
+    if (name === 'android') {
+      const asked = await page.evaluate(() => {
+        let n = 0;
+        const offer = new Event('beforeinstallprompt', { cancelable: true });
+        offer.prompt = () => n++;
+        dispatchEvent(offer);
+        const shown = !document.getElementById('inChrome').hidden;
+        document.getElementById('inChrome').click();
+        return shown && n === 1 && !document.getElementById('dInstall').open;
+      });
+      if (!asked) failed++;
+      console.log(asked ? 'PASS' : 'FAIL', name, 'installs through Chrome');
+    }
     if (shots) await page.screenshot({ path: `${shots}/install-${name}.png` });
     await context.close();
   }

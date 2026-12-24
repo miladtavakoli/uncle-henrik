@@ -28,33 +28,44 @@ const STEPS = {
     'بازی را از آیکون دایی باز کن.',
   ],
   android: [
-    '«دانلود اپ» را بزن و صبر کن دانلود تمام شود.',
-    'فایل keri.apk را باز کن. اگر گوشی پرسید، اجازه‌ی نصب از این مرورگر را بده.',
-    '«نصب» را بزن. دایی به لیست اپ‌ها می‌آید.',
-    'اگر قبلاً میان‌بر ساخته بودی، آن آیکون را پاک کن.',
+    'اگر میان‌بر قدیمی بازی را داری، آیکونش را پاک کن.',
+    'VPN را روشن کن و از منوی سه‌نقطه‌ی Chrome گزینه‌ی Install app را بزن. این راه هشدار امنیتی ندارد. بعد از نصب، VPN لازم نیست.',
+    'یکی دو دقیقه صبر کن تا دایی به لیست اپ‌ها بیاید.',
+    'اگر نیامد، فایل APK را بگیر. گوگل سازنده‌ی این فایل را نمی‌شناسد و ممکن است هشدار بدهد یا جلوی نصب را بگیرد.',
   ],
 };
+/** Chrome's own offer to install, once the browser has made it. */
+let prompt;
+function install() {
+  if (!prompt) return;
+  prompt.prompt();
+  prompt = null; // a prompt works only once
+}
 function openSteps() {
   const steps = !window.isSecureContext ? STEPS.insecure : insideOtherApp ? STEPS.otherApp : isIOS ? STEPS.ios : STEPS.android;
-  $('inB').innerHTML = steps.map((s) => `<li>${s}</li>`).join('');
+  $('inB').innerHTML = steps.map((s) => `<li>${prompt ? s.replace('از منوی سه‌نقطه‌ی Chrome گزینه‌ی Install app', '«نصب با Chrome»') : s}</li>`).join('');
   $('inApk').hidden = steps !== STEPS.android;
+  $('inChrome').hidden = steps !== STEPS.android || !prompt;
   show('dInstall');
 }
 function offerInstall() {
   const button = $('bInstall');
-  let prompt;
   button.hidden = !isPhone;
   addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     prompt = e;
     button.hidden = false;
+    if ($('dInstall').open) openSteps();
   });
   addEventListener('appinstalled', () => (button.hidden = true));
   button.onclick = () => {
-    /* Without Google's servers Chrome makes only a shortcut, so Android gets the app file. */
-    if (!prompt || isPhone) return openSteps();
-    prompt.prompt();
-    prompt = null; // a prompt works only once
+    /* Without Google's servers Chrome makes only a shortcut, so Android first shows what to do. */
+    if (!prompt || isPhone) openSteps();
+    else install();
+  };
+  $('inChrome').onclick = () => {
+    $('dInstall').close();
+    install();
   };
 }
 /** iOS ignores the manifest's splash screen and wants a picture of exactly the screen size. */
