@@ -12,3 +12,23 @@ services:
       timeout: 5s
       retries: 3
       start_period: 5s
+
+  # Optional: HTTPS with an automatic certificate, needed to install the game on phones.
+  # deploy.sh starts it when DOMAIN is set in .env.
+  https:
+    image: caddy:2-alpine
+    container_name: uncle-henrik-https
+    restart: unless-stopped
+    profiles: ["https"]
+    depends_on: [game]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+
+volumes:
+  caddy_data:

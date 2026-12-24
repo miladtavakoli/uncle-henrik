@@ -19,11 +19,18 @@ if [ "${1:-}" != "--no-pull" ]; then
   git pull --ff-only
 fi
 
+# With DOMAIN in .env the HTTPS front starts too.
+DOMAIN="$(sed -n 's/^DOMAIN=//p' .env 2>/dev/null | tail -n 1 || true)"
+if [ -n "$DOMAIN" ]; then
+  DC+=(--profile https)
+fi
+
 "${DC[@]}" up -d --build
 
 for _ in $(seq 1 30); do
   if curl -fsS -o /dev/null "http://127.0.0.1:${PORT}/" 2>/dev/null; then
     echo "Deployed: http://$(hostname):${PORT}/"
+    if [ -n "$DOMAIN" ]; then echo "HTTPS: https://${DOMAIN}/"; fi
     exit 0
   fi
   sleep 1

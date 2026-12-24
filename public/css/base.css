@@ -1,0 +1,80 @@
+/* Palette: pomegranate (dominant), Persian turquoise (support), apricot (accent), cream for paper. */
+:root {
+  color-scheme: light;
+  --pom: #b3123f;
+  --pomd: #7d0a2c;
+  --turq: #007f86;
+  --turqd: #04585f;
+  --apr: #ffb21a;
+  --cream: #fff6e3;
+  --ink: #3b0a1c;
+  --wood: #a4511f;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--pomd);
+  color: var(--ink);
+  font:
+    500 16px/1.5 Vazirmatn,
+    Tahoma,
+    sans-serif;
+  overflow-x: clip;
+}
+#app {
+  height: 100%;
+  min-height: 600px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-width: 1500px;
+  margin: auto;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--ink);
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+.arm {
+  font-family: 'Noto Serif Armenian', Sylfaen, serif;
+  font-weight: 900;
+}
+[hidden] {
+  display: none !important;
+}
+svg {
+  display: block;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

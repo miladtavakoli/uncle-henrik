@@ -1,0 +1,255 @@
+/* Clicks through the whole interface on three screen sizes, loads an old save and starts the game offline.
+ * node tests/play.js [folder for screenshots]   (serve public/ on port 8765 first) */
+const { chromium } = require('playwright');
+const URL_ = process.env.URL || 'http://localhost:8765/';
+const shots = process.argv[2];
+let failed = 0;
+const errors = [];
+
+async function open(browser, name, width, height, save) {
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 700 });
+  if (save) await context.addInitScript((s) => sessionStorage.seeded || ((sessionStorage.seeded = 1), localStorage.setItem('keri1', s)), JSON.stringify(save));
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
+  page.on('console', (m) => m.type() === 'error' && errors.push(`${name}: ${m.text()}`));
+  await page.goto(URL_);
+  const check = (text, ok) => {
+    if (!ok) failed++;
+    console.log(ok ? 'PASS' : 'FAIL', name, text);
+  };
+  const shot = (id) => shots && page.screenshot({ path: `${shots}/${name}-${id}.png` });
+  return { context, page, check, shot };
+}
+/** Waits for a customer that matches, by running the clock by hand. */
+const WANT = `window.want = (test) => {
+  const { G, game, state } = keri, S = state.S;
+  for (let i = 0; i < 40000; i++) {
+    const found = G.cust.find((c) => c.s === 1 && test(c));
+    if (found) return (window.C = found);
+    if (G.cust.length >= keri.L.slots) G.cust.forEach((c) => c.s === 1 && (c.wait = 0));
+    S.t = 30; S.hen.cd = 99; S.tel = { s: 0, t: 99 }; S.rep = 2000;
+    for (const k in S.stock) S.stock[k] = 40;
+    game.tick(0.1);
+  }
+}`;
+
+async function screen(browser, name, width, height) {
+  const { context, page, check, shot } = await open(browser, name, width, height);
+  const run = (f, a) => page.evaluate(f, a);
+  await page.click('label:has(#mdS_normal)');
+  await shot('start');
+  await page.click('#bGo');
+  check('game runs', await run(() => keri.G.run));
+  await page.click('#pot_oghi');
+  check('pot is loaded', await run(() => keri.state.S.pots.oghi.s === 1));
+
+  for (const [day, slots] of [
+    [1, 3],
+    [4, 4],
+    [8, 6],
+    [13, 8],
+    [20, 10],
+  ]) {
+    await run((d) => {
+      Object.assign(keri.state.S, { day: d, rep: 2000 });
+      keri.game.clearStreet();
+      keri.resize();
+    }, day);
+    const r = await run(() => ({
+      slots: keri.L.slots,
+      wide: document.documentElement.scrollWidth > innerWidth,
+      pots: Object.keys(keri.L.cells).length,
+      inside: [...Array(keri.L.slots).keys()].every((i) => {
+        const { x, y } = keri.L.slot(i);
+        return x > 20 && x < keri.L.W - 20 && y < keri.L.sh;
+      }),
+    }));
+    check(
+      `stage ${day}: ${r.slots} places, ${r.pots} machines`,
+      r.slots === (name === 'small' ? (day === 4 ? 3 : Math.min(slots, 8)) : slots) && !r.wide && r.inside && r.pots === (day < 8 ? 4 : 6),
+    );
+  }
+
+  await run(() => {
+    const { S } = keri.state;
+    S.money = 1e6;
+    S.coins = 500;
+    keri.G.run = true;
+  });
+  await page.click('#bShop');
+  for (const tab of ['pots', 'home', 'crew', 'coin']) {
+    await page.click(`[data-tab=${tab}]`);
+    const before = await run(() => JSON.stringify([keri.state.S.up, keri.state.S.pots]));
+    const n = await page.locator('#shList [data-buy]:not(:disabled)').count();
+    for (let i = 0; i < n; i++) await page.locator('#shList [data-buy]:not(:disabled)').nth(i).click();
+    check(`shop ${tab}: ${n} upgrades bought`, n > 2 && before !== (await run(() => JSON.stringify([keri.state.S.up, keri.state.S.pots]))));
+    await shot('shop-' + tab);
+  }
+  const small = await run(() =>
+    [...document.querySelectorAll('button,label')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 43.5).map((b) => b.id || b.textContent),
+  );
+  check('touch targets ' + small, !small.length);
+  await page.click('#dShop .x');
+  await page.waitForTimeout(100);
+  check('dialog closed, game runs', await run(() => keri.G.run));
+
+  await run(WANT);
+  await run(() => {
+    const { S } = keri.state;
+    Object.assign(S.up, { boy: 0, clerk: 0, door: 0 });
+    keri.game.clearStreet();
+  });
+  const sale = await run(() => {
+    want((c) => c.known && !c.guest);
+    const m = keri.state.S.money;
+    C.el.click();
+    return keri.state.S.money > m;
+  });
+  check('sale to an Armenian pays', sale);
+  check(
+    'unknown customer is asked first',
+    await run(() => {
+      want((c) => !c.known);
+      C.el.click();
+      return C.known && C.s === 1;
+    }),
+  );
+  check(
+    'refusing a Muslim serves tea',
+    await run(() => {
+      want((c) => c.known && c.guest);
+      const l = keri.state.S.ds.lost;
+      C.no.click();
+      return C.tea && keri.state.S.ds.lost === l;
+    }),
+  );
+  check(
+    'selling to a Muslim is fined',
+    await run(() => {
+      want((c) => c.known && c.guest);
+      const m = keri.state.S.money;
+      C.el.click();
+      return keri.state.S.money < m && keri.state.S.ds.bad === 1;
+    }),
+  );
+  check(
+    'door man asks and refuses',
+    await run(() => {
+      keri.state.S.up.door = 5;
+      want((c) => c.guest);
+      const g = C;
+      for (let i = 0; i < 200 && g.s === 1; i++) keri.game.tick(0.1);
+      keri.state.S.up.door = 0;
+      return g.tea;
+    }),
+  );
+  check(
+    'clerk serves an Armenian',
+    await run(() => {
+      const S = keri.state.S;
+      want((c) => c.known && !c.guest);
+      const n = S.ds.ok;
+      S.up.clerk = 10;
+      for (let i = 0; i < 40; i++) keri.game.tick(0.1);
+      S.up.clerk = 0;
+      return S.ds.ok > n;
+    }),
+  );
+  const key = await run(() => {
+    want((c) => c.known && !c.guest);
+    return 'qwertyuiop'[C.slot];
+  });
+  await page.keyboard.press(key);
+  check('delivery key', await run(() => C.s === 2 && C.happy));
+
+  await run(() => {
+    keri.state.S.tel = { s: 1, t: 20, who: ['ژوزف', 'حشمتیه'], it: [['oghi', 2]], pay: 90 };
+    keri.updateHud();
+  });
+  await page.locator('#bTel').dispatchEvent('click');
+  await page.click('#tYes');
+  check('phone order leaves', await run(() => keri.state.S.tel.s === 3));
+  await run(() => {
+    keri.state.S.hen.cd = 0;
+  });
+  await page.waitForTimeout(100);
+  await page.locator('#bHen').dispatchEvent('click');
+  check('Henrik comes', await run(() => keri.state.S.hen.on > 0));
+  await page.waitForTimeout(1500);
+  await shot('street');
+
+  await run(() => {
+    const S = keri.state.S;
+    S.hen.on = 0;
+    S.day = 7;
+    keri.game.clearStreet();
+    keri.resize();
+    S.ds.sale = 1e6;
+    S.t = 119.95;
+  });
+  await page.waitForSelector('#dDay[open]');
+  await shot('result');
+  check('stage is won', await run(() => keri.state.S.day === 8));
+  await page.click('#bNext');
+  await page.waitForTimeout(300);
+  await shot('zoom');
+  check('street grows after the stage', await run(() => keri.L.slots === 6 && document.getElementById('zoomBan').classList.contains('on')));
+  await page.keyboard.press('m');
+  await shot('pause');
+  await page.keyboard.press('Escape');
+  await context.close();
+}
+
+async function oldSave(browser) {
+  const pot = (lv) => ({ on: true, lv, s: 0, p: 0, r: 0 });
+  const save = {
+    v: 1,
+    mode: 'easy',
+    day: 9,
+    money: 5000,
+    coins: 7,
+    rep: 300,
+    goal: 11,
+    stock: { oghi: 3 },
+    pots: { oghi: pot(12), red: pot(5), white: pot(3), konyak: pot(1) },
+    up: { shelf: 8, lamp: 2, vine: 5, bike: 1, boy: 3, ring: 5, hdur: 0, hcd: 1 },
+    st: { load: 50, serve: 40 },
+  };
+  const { page, check, context } = await open(browser, 'old save', 390, 780, save);
+  const s = await page.evaluate(() => {
+    const { S, cap } = keri.state;
+    return { day: S.day, money: S.money, oghi: S.pots.oghi.lv, cap: cap(), boy: S.up.boy, clerk: S.up.clerk, mode: S.mode };
+  });
+  check(JSON.stringify(s), s.day === 9 && s.money === 5000 && s.oghi === 34 && s.cap === 40 && s.boy === 7 && s.clerk === 0 && s.mode === 'easy');
+  await context.close();
+}
+async function offline(browser) {
+  const { page, check, context } = await open(browser, 'offline', 390, 780);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  const cdp = await context.newCDPSession(page);
+  const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
+  check('installable ' + JSON.stringify(installabilityErrors), !installabilityErrors.filter((e) => e.errorId !== 'in-incognito').length);
+  await context.setOffline(true);
+  await page.reload();
+  await page.click('#bGo');
+  await page.waitForTimeout(300);
+  check('starts without a network, with its fonts', await page.evaluate(() => keri.G.run && document.fonts.check('20px Lalezar', 'دایی')));
+  await context.close();
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const results = await Promise.allSettled([
+    screen(browser, 'phone', 390, 780),
+    screen(browser, 'small', 320, 640),
+    screen(browser, 'wide', 1280, 760),
+    oldSave(browser),
+    offline(browser),
+  ]);
+  for (const r of results) if (r.status === 'rejected') errors.push(String(r.reason));
+  await browser.close();
+  console.log(errors.length ? 'ERRORS\n' + errors.join('\n') : 'no console errors');
+  process.exit(failed || errors.length ? 1 : 0);
+})();

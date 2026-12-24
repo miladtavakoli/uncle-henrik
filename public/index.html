@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Քեռի (دایی)</title>
+<meta name="claude:search" content="A Persian-language tycoon and time-management game set in the Armenian neighbourhood of Majidieh, Tehran. The player runs an uncle's cellar: up to six machines make arak, wine and cognac, customers and phone orders bring money and coins, and dozens of small upgrades grow the business. The street zooms out with the stages until ten customers order at once, in easy, normal or hard mode. Muslim neighbours must be recognised by name and turned away with tea. Bright illustrated house, street and brick cellar.">
+<meta name="description" content="بازی مدیریت کسب‌وکار در مجیدیه، محله‌ی ارمنی‌نشین تهران">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b3123f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Քեռի">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/dialogs.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 class="arm" lang="hy">Քեռի</h1>
+    <div class="purse"><span id="mon" role="group" aria-label="پول"></span><span id="coi" role="group" aria-label="سکه"></span></div>
+    <div class="tools"><button id="bSnd" aria-label="صدا"></button><button id="bPause" aria-label="مکث و راهنما"></button></div>
+    <div class="bars">
+      <div><span id="dayT"></span><div class="bar"><i id="dayBar"></i></div></div>
+      <div id="tgBox"><span id="tgT"></span><div class="bar"><i id="tgBar"></i></div></div>
+      <div><span id="lvT"></span><div class="bar"><i id="lvBar"></i></div></div>
+    </div>
+    <p id="goal"><span id="goalT"></span><b id="goalR"></b></p>
+  </header>
+  <main id="stage">
+    <canvas id="cv" role="img" aria-label="خانه‌ی دایی در مجیدیه؛ بالا کوچه و مشتری‌ها، پایین زیرزمین و دیگ‌ها"></canvas>
+    <div id="pots"></div>
+    <div id="ords"></div>
+    <div id="henBan" class="banner" aria-hidden="true"><span class="arm" lang="hy">Հենրիկ</span></div>
+    <div id="zoomBan" class="banner" aria-hidden="true"></div>
+    <div id="toast" role="status"></div>
+  </main>
+  <footer>
+    <div id="shelf" role="group" aria-label="قفسه‌ی بطری‌ها"></div>
+    <div id="acts"><button id="bTel"></button><button id="bHen"></button><button id="bShop"></button></div>
+  </footer>
+</div>
+
+<dialog id="dStart" aria-labelledby="stT">
+  <div class="hero"><h2 id="stT" lang="hy">Քեռի</h2><p>دایی، مجیدیه، تهران</p><div id="stPic"></div></div>
+  <div class="body">
+    <p>زیر دیگ‌های زیرزمین را روشن کن، سرِ وقت بطری پر کن و سفارش محله را برسان. هرچه جلوتر بروی، محله بزرگ‌تر می‌شود.</p>
+    <fieldset class="modes" id="mdS"><legend>درجه‌ی سختی</legend></fieldset>
+    <button class="big" id="bGo" autofocus>درِ خانه را باز کن</button>
+    <button class="big alt" id="bInstall" hidden>نصب روی گوشی</button>
+    <button class="big alt" id="bNew" hidden>شروع از مرحله‌ی اول</button>
+    <p id="iosHint" hidden>نصب روی آیفون: دکمه‌ی اشتراک‌گذاری سافاری، بعد Add to Home Screen.</p>
+    <small>آدم‌ها و ماجراها خیالی‌اند. بازی برای بالای ۱۸ سال است.</small>
+  </div>
+</dialog>
+
+<dialog id="dShop" aria-labelledby="shT">
+  <div class="top"><h2 id="shT">کسب‌وکار دایی</h2><button class="x" data-x aria-label="بستن"></button><div class="need" id="shMoney"></div><div class="tabs" id="shTabs" role="group" aria-label="بخش‌ها"></div></div>
+  <div class="body" id="shList"></div>
+</dialog>
+
+<dialog id="dTel" aria-labelledby="teT">
+  <div class="top"><h2 id="teT">سفارش تلفنی</h2><button class="x" data-x aria-label="بستن"></button></div>
+  <div class="body" id="teB"></div>
+</dialog>
+
+<dialog id="dDay" aria-labelledby="daT">
+  <div class="top"><h2 id="daT"></h2></div>
+  <div class="body"><dl id="daB"></dl><p id="daN"></p><button class="big" id="bNext"></button></div>
+</dialog>
+
+<dialog id="dPause" aria-labelledby="paT">
+  <div class="top"><h2 id="paT">مکث</h2><button class="x" data-x aria-label="بستن"></button></div>
+  <div class="body">
+    <p><b>دیگ:</b> یک بار بزن تا بار بگذاری. وقتی آماده شد دوباره بزن. تا وقتی حلقه‌ی طلایی هست یک بطری اضافه می‌گیری. اگر زیاد بماند، بخشی سر می‌رود.</p>
+    <p><b>مرحله:</b> هر روز یک مرحله است. تا شب باید به هدف فروش برسی، وگرنه همان مرحله تکرار می‌شود. در مرحله‌های ۴، ۸، ۱۳ و ۲۰ محله بزرگ‌تر می‌شود و آدم بیشتری هم‌زمان سفارش می‌دهد.</p>
+    <p><b>مشتری:</b> وقتی ابرِ سفارش زردآلویی شد، بزن تا تحویل بدهی. هرچه زودتر، انعام و شانس سکه بیشتر.</p>
+    <p><b>همسایه‌ی مسلمان:</b> دایی به مسلمان نمی‌فروشد. از قیافه معلوم نیست؛ اسم را نگاه کن و اگر نگفته بود، روی سفارش بزن تا بپرسی. بعد «رد کن» را بزن تا چای تعارفش کند. فروش اشتباهی جریمه و اخطار دارد و با چند اخطار زیرزمین پلمب می‌شود.</p>
+    <p><b>کمک‌ها:</b> هنریک با پیکان می‌آید، قفسه را پر می‌کند و همه‌چیز را تندتر می‌کند. نارک، آنی و سورن را هم از کسب‌وکار استخدام کن.</p>
+    <p><b>صفحه‌کلید:</b> ۱ تا ۶ دیگ‌ها. ردیف Q تا P تحویل به مشتری‌ها از چپ به راست، ردیف زیرش از A رد کردن همان‌ها. V تلفن، N هنریک، B کسب‌وکار، M مکث.</p>
+    <fieldset class="modes" id="mdP"><legend>درجه‌ی سختی</legend></fieldset>
+    <button class="big" data-x>ادامه‌ی بازی</button>
+  </div>
+</dialog>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

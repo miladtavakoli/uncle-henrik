@@ -1,0 +1,21 @@
+/* Self-hosted so the installed game works offline. Licences are next to the files. */
+@font-face {
+  font-family: Lalezar;
+  src: url(../assets/fonts/lalezar.woff2) format('woff2');
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: Vazirmatn;
+  src: url(../assets/fonts/vazirmatn.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Noto Serif Armenian';
+  src: url(../assets/fonts/noto-serif-armenian.woff2) format('woff2');
+  font-weight: 900;
+  font-display: swap;
+  unicode-range: U+0530-058F;
+}
