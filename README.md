@@ -31,6 +31,7 @@ public/              همه‌ی چیزی که مرورگر می‌گیرد
   js/
     main.js          شروع برنامه، کلیدها و حلقه‌ی بازی
     config.js        همه‌ی عددهای تعادل، ارتقاها، مرحله‌ها و متن‌های دنیا
+    cast.js          چهره‌ها و اسم‌های همه‌ی آدم‌ها
     state.js         ذخیره و فرمول‌ها
     game.js          قانون‌ها: دیگ، مشتری، تلفن، کمک‌ها
     hud.js orders.js shop.js dialogs.js effects.js icons.js layout.js audio.js pwa.js util.js
@@ -41,7 +42,7 @@ docker/              nginx.conf و Caddyfile
 tests/               play.js (رابط کاربری) و balance.js (تعادل بازی)
 ```
 
-برای سخت یا آسان کردن بازی فقط `public/js/config.js` را عوض کنید. اگر فایل تازه‌ای به `js` یا `css` اضافه شد، نامش را در فهرست `sw.js` هم بنویسید.
+برای سخت یا آسان کردن بازی فقط `public/js/config.js` را عوض کنید. برای آدم یا اسم تازه، به `LOOKS` یا فهرست اسم‌ها در `public/js/cast.js` اضافه کنید. اگر فایل تازه‌ای به `js` یا `css` اضافه شد، نامش را در فهرست `sw.js` هم بنویسید.
 
 ## اجرا روی کامپیوتر خودتان
 

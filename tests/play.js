@@ -156,6 +156,13 @@ async function screen(browser, name, width, height) {
       return S.ds.ok > n;
     }),
   );
+  const clipped = await run(async () => {
+    const { ARMENIAN, MUSLIM } = await import('./js/cast.js');
+    want((c) => c.known);
+    const label = C.el.querySelector('.nm');
+    return [...ARMENIAN.m, ...ARMENIAN.f, ...MUSLIM.m, ...MUSLIM.f].filter((n) => ((label.textContent = n), label.scrollWidth > label.clientWidth));
+  });
+  check('every name fits its bubble ' + clipped, !clipped.length);
   const key = await run(() => {
     want((c) => c.known && !c.guest);
     return 'qwertyuiop'[C.slot];
@@ -239,6 +246,25 @@ async function offline(browser) {
   await context.close();
 }
 
+async function cast(browser) {
+  const { page, check, context } = await open(browser, 'cast', 390, 780);
+  const r = await page.evaluate(async () => {
+    const { ARMENIAN, MUSLIM, LOOKS, newPerson } = await import('./js/cast.js');
+    const all = [ARMENIAN, MUSLIM].map((n) => [...n.m, ...n.f]);
+    const seen = new Set();
+    let clash = 0;
+    for (let i = 0; i < 2000; i++) {
+      const street = [];
+      for (let n = 0; n < 14; n++) street.push(newPerson(n % 3 === 0, street));
+      if (new Set(street.map((c) => c.first)).size < 14 || new Set(street.map((c) => c.who)).size < 14) clash++;
+      street.forEach((c) => seen.add(c.who));
+    }
+    return { looks: LOOKS.length, seen: seen.size, armenian: all[0].length, muslim: all[1].length, unique: new Set(all.flat()).size, clash };
+  });
+  check(JSON.stringify(r), r.seen === r.looks && r.unique === r.armenian + r.muslim && !r.clash);
+  await context.close();
+}
+
 (async () => {
   const browser = await chromium.launch();
   const results = await Promise.allSettled([
@@ -246,6 +272,7 @@ async function offline(browser) {
     screen(browser, 'small', 320, 640),
     screen(browser, 'wide', 1280, 760),
     oldSave(browser),
+    cast(browser),
     offline(browser),
   ]);
   for (const r of results) if (r.status === 'rejected') errors.push(String(r.reason));

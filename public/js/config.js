@@ -334,38 +334,5 @@ export function levelOf(rep) {
 }
 
 export const RANK = ['دایی کوچه', 'دایی محله', 'دایی مجیدیه', 'دایی زرکش', 'دایی نارمک', 'دایی شرق تهران', 'دایی تهران'];
-export const WHERE = [
-  ['خانم آنوش', 'مجیدیه‌ی شمالی'],
-  ['موسیو آرمن', 'مجیدیه‌ی جنوبی'],
-  ['وارتان', 'زرکش'],
-  ['خانواده‌ی گارنیک', 'نارمک'],
-  ['ژوزف', 'حشمتیه'],
-  ['بچه‌های باشگاه', 'باشگاه آرارات، ونک'],
-];
-
-/* ---- people ---- */
-export const FOLK = [
-  { n: 'موسیو آرمن', coat: '#0a8f96', pants: '#274b6d', hair: '#d9d4cc', hat: '#0a5b66', st: '#d9d4cc' },
-  { n: 'خانم آنوش', f: 1, coat: '#e3335e', pants: '#7d0a2c', hair: '#5a2a18', bag: '#ffb21a' },
-  { n: 'وارتان', coat: '#f39a12', pants: '#3a4f8a', hair: '#2b1a18', beard: 1 },
-  { n: 'ماریام', f: 1, coat: '#7650b8', pants: '#4d3285', hair: '#c0561c', bag: '#fff2d2' },
-  { n: 'استاد گارنیک', coat: '#5a8f3a', pants: '#6b4a2f', hair: '#eee7da', st: '#eee7da', gl: 1 },
-  { n: 'خانم سیرانوش', f: 1, coat: '#1c74c9', pants: '#0f4a88', hair: '#e9e2d8', scarf: '#ff8fa8', gl: 1 },
-  { n: 'ادیک', coat: '#d8412f', pants: '#2a4d5e', hair: '#1f1512', cap: '#ffe08a', st: '#1f1512' },
-  { n: 'هاسمیک', f: 1, coat: '#17a07a', pants: '#0b5c48', hair: '#2b1a18', bag: '#e0213f' },
-  { n: 'روبیک', coat: '#3f63c9', pants: '#23315e', hair: '#7a4a24', beard: 1, cap: '#e0213f' },
-  { n: 'شاکه', f: 1, coat: '#f0752b', pants: '#8a3a10', hair: '#1f1512', scarf: '#ffd15c' },
-  { n: 'هایک', coat: '#a83a6a', pants: '#3c2b52', hair: '#c98a3a', gl: 1 },
-  { n: 'مانوک', coat: '#7c8f2a', pants: '#3f4a1c', hair: '#d9d4cc', hat: '#0a5b66', st: '#d9d4cc', gl: 1 },
-  { n: 'لوسینه', f: 1, coat: '#d94fa0', pants: '#6b1f52', hair: '#e2a43a', bag: '#35c2cb' },
-];
-/** Muslim neighbours: Keri may not sell to them. They share the looks above, so only the name tells. */
-export const GUESTS = ['رضا', 'سعید', 'حمید', 'مجتبی', 'بهزاد', 'احمد'];
-export const GUESTS_F = ['مریم', 'زهرا', 'سمیه', 'لیلا'];
+/** First stage with Muslim neighbours. */
 export const GUEST_STAGE = 2;
-
-export const KERI = { coat: '#fffaf0', vest: '#b3123f', pants: '#5a3a2a', hair: '#efe9df', hat: '#6b4427', st: '#efe9df', belly: 1, big: 1 };
-export const HENRIK = { coat: '#23232b', jacket: 1, shirt: '#ffffff', pants: '#2f4f86', hair: '#17110f', st: '#17110f', sh: 1, big: 1, chain: 1 };
-export const NAREK = { coat: '#ffb21a', pants: '#007f86', hair: '#5a2a18' };
-export const ANI = { f: 1, coat: '#007f86', pants: '#04585f', hair: '#2b1a18' };
-export const SUREN = { coat: '#1554c0', pants: '#23315e', hair: '#1f1512', beard: 1 };

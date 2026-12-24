@@ -1,5 +1,5 @@
 /* Keri between two of his machines, on the start dialog. */
-import { KERI } from '../config.js';
+import { KERI } from '../cast.js';
 import { el } from './kit.js';
 import { machine } from './machines.js';
 import { person } from './people.js';

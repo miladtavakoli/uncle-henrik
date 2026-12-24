@@ -1,6 +1,7 @@
 /* The rules: machines, customers, phone orders, helpers and the clock. */
 import { play } from './audio.js';
-import { BOY_COLLECTS, DAY, DOOR_REFUSES, EFFECT, FOLK, GOALS, GUESTS, GUESTS_F, K, P, WHERE } from './config.js';
+import { BOY_COLLECTS, DAY, DOOR_REFUSES, EFFECT, GOALS, K, P } from './config.js';
+import { newCaller, newPerson } from './cast.js';
 import { burst, confetti, floatText, fly, moveParticles, toast } from './effects.js';
 import { bottle, coin, note } from './icons.js';
 import { L } from './layout.js';
@@ -128,8 +129,6 @@ function newCustomer() {
   if (!free.length) return;
   const lv = level();
   const f = fest() || {};
-  const taken = G.cust.map((c) => c.who);
-  const who = pick(FOLK.filter((x) => !taken.includes(x)));
   const shelf = working();
   const items = [];
   const kinds = shelf.length > 1 && rand() < Math.min(0.7, 0.25 + lv * 0.05) ? 2 : 1;
@@ -143,12 +142,11 @@ function newCustomer() {
   const guest = guestsCome() && rand() < 0.16 + 0.14 * heat();
   G.cust.push({
     id: ++G.uid,
-    who,
+    ...newPerson(guest, G.cust),
     items,
     hurry,
     guest,
     wait,
-    name: guest ? pick(who.f ? GUESTS_F : GUESTS) : who.n,
     known: S.day < M().ask || rand() < 0.45,
     waitMax: wait,
     slot: pick(free),
@@ -294,7 +292,7 @@ function newCall() {
     const k = shelf.splice((rand() * shelf.length) | 0, 1)[0];
     items.push([k, Math.min(cap(), 2 + ((rand() * (2 + level() * 0.7)) | 0) + Math.floor(S.day / 5))]);
   }
-  S.tel = { s: 1, t: 22, who: pick(WHERE), it: items, pay: Math.round(worth(items) * 1.45) };
+  S.tel = { s: 1, t: 22, who: newCaller(), it: items, pay: Math.round(worth(items) * 1.45) };
   play('ring');
 }
 export function sendDelivery() {

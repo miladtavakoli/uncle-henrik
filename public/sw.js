@@ -4,8 +4,10 @@ const FILES = [
   './',
   'manifest.webmanifest',
   ...['fonts', 'base', 'game', 'dialogs'].map((f) => `css/${f}.css`),
-  ...['main', 'audio', 'config', 'dialogs', 'effects', 'game', 'hud', 'icons', 'layout', 'orders', 'pwa', 'shop', 'state', 'util'].map((f) => `js/${f}.js`),
-  ...['cellar', 'kit', 'machines', 'people', 'poster', 'scene', 'street', 'vehicles'].map((f) => `js/draw/${f}.js`),
+  ...['main', 'audio', 'cast', 'config', 'dialogs', 'effects', 'game', 'hud', 'icons', 'layout', 'orders', 'pwa', 'shop', 'state', 'util'].map(
+    (f) => `js/${f}.js`,
+  ),
+  ...['cellar', 'kit', 'machines', 'outfit', 'people', 'poster', 'scene', 'street', 'vehicles'].map((f) => `js/draw/${f}.js`),
   ...['lalezar', 'vazirmatn', 'noto-serif-armenian'].map((f) => `assets/fonts/${f}.woff2`),
   'assets/icons/icon-192.png',
 ];

@@ -2,13 +2,17 @@
 import { P } from '../config.js';
 import { RM, TAU } from '../util.js';
 import { el, mix, pa, rr } from './kit.js';
-export const SKIN = '#f7c398',
-  SK2 = '#e79f72';
+import { drawBack, drawBeard, drawBelongings, drawHairBack, drawHairFront, drawTop } from './outfit.js';
+
+export const SKIN = '#f7c398';
 
 /** Draws a person h pixels tall with the feet at x,y. o: looks from config, q: pose. */
 export function person(c, x, y, h, o, t, q = {}) {
   const b = RM ? 0 : Math.sin(t * 2.6 + (q.ph || 0)) * 1.1,
     wk = q.walk && !RM ? Math.sin(t * 11) : 0;
+  const skin = o.skin || SKIN;
+  const shade = mix(skin, '#c0562a', 0.3);
+  h *= o.h || 1;
   c.save();
   c.translate(x, y);
   c.scale((h / 100) * (q.flip ? -1 : 1), h / 100);
@@ -17,7 +21,7 @@ export function person(c, x, y, h, o, t, q = {}) {
   el(c, 0, 0, 19, 3.4, '#3b0a1c40');
   const bw = o.big ? 17 : 13;
   if (o.f) {
-    c.strokeStyle = SKIN;
+    c.strokeStyle = skin;
     c.lineWidth = 5;
     for (const s of [-1, 1]) {
       c.beginPath();
@@ -48,15 +52,16 @@ export function person(c, x, y, h, o, t, q = {}) {
     c.stroke();
     const hx = a ? s * (bw + 7) : s * (bw + 1),
       hy = a ? -82 : -35;
-    c.strokeStyle = o.vest ? SKIN : o.coat;
+    c.strokeStyle = o.vest ? skin : o.coat;
     c.lineWidth = o.big ? 7 : 6;
     c.beginPath();
     c.moveTo(ex, ey);
     c.lineTo(hx, hy);
     c.stroke();
-    el(c, hx, hy, 4.6, 4.6, SKIN);
+    el(c, hx, hy, 4.6, 4.6, skin);
     return [hx, hy];
   };
+  drawBack(c, o, bw);
   arm(-1, 0);
   const body = o.f
     ? `M${-bw + 3} -62Q0 -69 ${bw - 3} -62Q${bw - 1} -48 ${bw - 3} -44L${bw + 4} -19Q0 -13 ${-bw - 4} -19L${-bw + 3} -44Q${-bw + 1} -48 ${-bw + 3} -62z`
@@ -77,7 +82,7 @@ export function person(c, x, y, h, o, t, q = {}) {
     pa(c, 'M-7 -70L-11 -52L0 -34zM7 -70L11 -52L0 -34z', '#41414e');
     c.fillStyle = '#fff3';
     c.fillRect(-bw, -60, 3, 30);
-  } else {
+  } else if (!drawTop(c, o, bw)) {
     c.fillStyle = '#0000001f';
     c.fillRect(bw * 0.35, -74, 30, 64);
     pa(c, 'M-5 -70L0 -58L5 -70z', '#fff6e3');
@@ -85,6 +90,7 @@ export function person(c, x, y, h, o, t, q = {}) {
     if (!o.f) for (const Y of [-52, -44, -36]) el(c, 0, Y, 1.3, 1.3, '#fff6e3');
   }
   c.restore();
+  drawBelongings(c, o, bw);
   if (o.chain) {
     c.strokeStyle = '#ffc531';
     c.lineWidth = 1.8;
@@ -109,35 +115,16 @@ export function person(c, x, y, h, o, t, q = {}) {
   }
   /* head */
   c.translate(0, b * 0.5);
-  c.fillStyle = SK2;
+  c.fillStyle = shade;
   c.fillRect(-4, -69, 8, 8);
-  if (o.f) {
-    el(c, 0, -83, 16.5, 17, o.hair);
-    for (const s of [-1, 1]) el(c, s * 12.5, -70, 5.5, 11, o.hair);
-  }
-  el(c, -13.5, -80, 3, 4, SK2);
-  el(c, 13.5, -80, 3, 4, SK2);
-  rr(c, -13.5, -97, 27, 31, [13, 13, 12, 12], SKIN);
+  drawHairBack(c, o);
+  el(c, -13.5, -80, 3, 4, shade);
+  el(c, 13.5, -80, 3, 4, shade);
+  rr(c, -13.5, -97, 27, 31, [13, 13, 12, 12], skin);
   el(c, -8, -76, 3.4, 2.4, '#ff8f7a80');
   el(c, 8, -76, 3.4, 2.4, '#ff8f7a80');
-  if (o.beard) pa(c, 'M-13.500 -80Q-13 -62 0 -61Q13 -62 13.500 -80Q9 -74 0 -75Q-9 -74 -13.500 -80z', o.hair);
-  if (o.f) {
-    pa(c, 'M-15 -78Q-17 -99 0 -99Q17 -99 15 -78Q12 -91 1 -91Q-10 -91 -15 -78z', o.hair);
-    if (o.scarf) {
-      pa(c, 'M-17 -76Q-19 -102 0 -102Q19 -102 17 -76Q13 -93 0 -93Q-13 -93 -17 -76z', o.scarf);
-      pa(c, 'M-16 -78Q-14 -62 -4 -62L-12 -54zM16 -78Q14 -62 4 -62L12 -54z', o.scarf);
-    }
-    el(c, -14.5, -73, 1.5, 1.5, '#ffc531');
-    el(c, 14.5, -73, 1.5, 1.5, '#ffc531');
-  } else if (!o.hat && !o.cap) pa(c, 'M-14.500 -82Q-17 -101 1 -101Q17 -101 14.500 -82Q12 -90 8 -91Q-4 -89 -10 -92Q-13 -88 -14.500 -82z', o.hair);
-  else {
-    c.fillStyle = o.hair;
-    c.fillRect(-14.5, -86, 3.5, 8);
-    c.fillRect(11, -86, 3.5, 8);
-    const k = o.hat || o.cap;
-    pa(c, 'M-15 -88Q-16 -103 0 -103Q16 -103 15 -88z', k);
-    pa(c, o.hat === '#0a5b66' ? 'M-22 -88Q0 -94 22 -88Q0 -83 -22 -88z' : 'M-15 -89Q4 -92 22 -86Q8 -84 -15 -86z', mix(k, '#000000', 0.22));
-  }
+  drawBeard(c, o);
+  drawHairFront(c, o);
   const bl = (t * 0.4 + (q.ph || 0)) % 2 < 0.06;
   if (o.sh) {
     pa(c, 'M-12 -86H-1V-81Q-2 -78 -6.500 -78T-12 -81zM1 -86H12V-81Q11 -78 6.500 -78T1 -81z', '#0b5b66');
@@ -146,6 +133,7 @@ export function person(c, x, y, h, o, t, q = {}) {
     c.fillRect(3, -84.5, 4, 1.8);
   } else {
     for (const s of [-5.5, 5.5]) {
+      c.fillStyle = '#3b0a1c';
       if (bl) c.fillRect(s - 2, -83, 4, 1);
       else {
         el(c, s, -83, 2.9, 3.3, '#fff');
@@ -171,7 +159,7 @@ export function person(c, x, y, h, o, t, q = {}) {
       c.stroke();
     }
   }
-  pa(c, 'M-1 -82Q-5 -75 0 -74.500Q5 -75 1.500 -81z', SK2);
+  pa(c, 'M-1 -82Q-5 -75 0 -74.500Q5 -75 1.500 -81z', shade);
   if (o.st) pa(c, `M0 -74Q-6 -77 -12 -71Q-6 -68.500 0 -71Q6 -68.500 12 -71Q6 -77 0 -74z`, o.st, mix(o.st, '#3b0a1c', 0.35), 0.8);
   if (q.mad) {
     c.strokeStyle = '#8a2a1c';

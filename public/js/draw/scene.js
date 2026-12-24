@@ -1,5 +1,6 @@
 /* The whole picture, drawn every frame: sky, painted background, people, vehicles, machines and particles. */
-import { ANI, DAY, HENRIK, KERI, NAREK, SUREN } from '../config.js';
+import { ANI, HENRIK, KERI, NAREK, SUREN } from '../cast.js';
+import { DAY } from '../config.js';
 import { L } from '../layout.js';
 import { G, S, fest, henrikStay, inStock, working } from '../state.js';
 import { $, RM, clamp } from '../util.js';
