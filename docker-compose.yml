@@ -13,6 +13,23 @@ services:
       retries: 3
       start_period: 5s
 
+  # Saved games, so a player can continue on another phone. Reached through the game at /api/.
+  saves:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    image: uncle-henrik-saves:latest
+    container_name: uncle-henrik-saves
+    restart: unless-stopped
+    volumes:
+      - saves:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
   # Optional: HTTPS with an automatic certificate, needed to install the game on phones.
   # deploy.sh starts it when DOMAIN is set in .env.
   https:
@@ -31,4 +48,5 @@ services:
       - caddy_data:/data
 
 volumes:
+  saves:
   caddy_data:

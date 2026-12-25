@@ -1,19 +1,22 @@
 /* The upgrade shop. */
 import { play } from './audio.js';
-import { MAX_POT, P, U } from './config.js';
+import { MEDAL, P, U } from './config.js';
 import { buyMachine } from './game.js';
 import { UPGRADE_ICON, bottle, coin, note } from './icons.js';
-import { S, cellar, lockReason, potBatch, potCost, potTime, price, upCost } from './state.js';
+import { S, addCoins, cellar, has, lockReason, potBatch, potCost, potTime, price, smallCost, upCost } from './state.js';
 import { $, fa, mon } from './util.js';
+import { servicePot } from './works.js';
 
-const TABS = { pots: 'دستگاه‌ها', home: 'خانه', crew: 'آدم‌ها', coin: 'سکه‌ها' };
+const TABS = { pots: 'دیگ‌ها', works: 'کارگاه', home: 'خانه', crew: 'آدم‌ها', coin: 'سکه‌ها' };
 let tab = 'pots';
 let changed = () => {};
 
 const disabled = (text) => `<button class="buy" disabled>${text}</button>`;
 const buyButton = (id, cost, inCoins) =>
   `<button class="buy" data-buy="${id}" ${(inCoins ? S.coins : S.money) < cost ? 'disabled' : ''}>${inCoins ? coin(18) + fa(cost) + ' سکه' : mon(cost)}</button>`;
-const steps = (now, max) => `<span class="steps"><small>درجه‌ی ${fa(now)} از ${fa(max)}</small><i><b style="width:${(now / max) * 100}%"></b></i></span>`;
+/** The level and the way to the next medal. */
+const steps = (level) =>
+  `<span class="steps"><small>درجه‌ی ${fa(level)}</small><i><b style="width:${((level % MEDAL.every) / MEDAL.every) * 100}%"></b></i><small>${fa(MEDAL.every - (level % MEDAL.every))} تا ${coin(15)}</small></span>`;
 const row = (icon, title, text, button, meter = '') =>
   `<div class="up"><div class="ic">${icon}</div><div><b>${title}</b><p>${text}</p>${meter}</div>${button}</div>`;
 
@@ -33,19 +36,23 @@ function potRow(k) {
     return row(bottle(k, 44), name, 'یک نوع تازه برای فروش', buyButton('open:' + k, q.open));
   }
   const text = `هر بار ${fa(potBatch(k))} بطری در ${fa(potTime(k), 1)} ثانیه، دانه‌ای ${mon(price(k))}`;
-  return row(bottle(k, 44), q.pot, text, lv >= MAX_POT ? disabled('کامل شد') : buyButton('pot:' + k, potCost(k)), steps(lv, MAX_POT));
+  const { h, f } = S.pots[k];
+  const care =
+    has('fault') && (h < 75 || f)
+      ? `<button class="care" data-buy="care:${k}" ${S.money < smallCost('service') ? 'disabled' : ''}>سلامت ${fa(h)}٪، سرویس با ${mon(smallCost('service'))}</button>`
+      : '';
+  return row(bottle(k, 44), q.pot, text, buyButton('pot:' + k, potCost(k)), steps(lv) + care);
 }
 function upgradeRow(k) {
   const u = U[k];
   const l = S.up[k];
   if (S.day < (u.stage || 1)) return row(UPGRADE_ICON[k], u.n, u.d(0), disabled(`مرحله‌ی ${fa(u.stage)}`));
-  const full = l >= u.max;
   return row(
     UPGRADE_ICON[k],
     u.n,
-    u.d(l) + (full ? '' : `<br>بعدی: ${u.next(l + 1)}`),
-    full ? disabled('کامل شد') : buyButton('up:' + k, upCost(k), u.coin),
-    steps(l, u.max),
+    `${u.d(l)}<br>بعدی: ${u.next(l + 1)}`,
+    buyButton('up:' + k, upCost(k), u.coin),
+    u.coin ? `<span class="steps"><small>درجه‌ی ${fa(l)}</small></span>` : steps(l),
   );
 }
 export function renderShop() {
@@ -62,14 +69,19 @@ export function renderShop() {
 
 function buy(kind, k) {
   if (kind === 'open') return buyMachine(k);
+  if (kind === 'care') return servicePot(k);
+  let level;
   if (kind === 'pot') {
     S.money -= potCost(k);
-    S.pots[k].lv++;
+    level = ++S.pots[k].lv;
   } else {
     S[U[k].coin ? 'coins' : 'money'] -= upCost(k);
-    S.up[k]++;
+    level = ++S.up[k];
   }
-  play('gold');
+  if (level % MEDAL.every === 0 && !U[k]?.coin) {
+    addCoins(MEDAL.coins);
+    play('hen');
+  } else play('gold');
 }
 export function buildShop(onChange) {
   changed = onChange;

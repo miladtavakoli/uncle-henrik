@@ -412,11 +412,13 @@ footer {
 .six #shelf {
   grid-template-columns: repeat(6, 1fr);
 }
-#shelf div {
+#shelf button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
+  min-height: 44px;
+  border-radius: 8px;
   padding: 5px 2px 3px;
   font-weight: 900;
   font-size: 18px;
@@ -525,7 +527,7 @@ footer {
   }
 }
 @media (max-width: 560px) {
-  .six #shelf div {
+  .six #shelf button {
     flex-direction: column;
     gap: 0;
     font-size: 14px;
@@ -554,7 +556,7 @@ footer {
     font-size: 17px;
     gap: 5px;
   }
-  #shelf div {
+  #shelf button {
     font-size: 16px;
     gap: 3px;
   }
@@ -583,11 +585,6 @@ footer {
   }
 }
 
-@media (max-height: 700px) and (max-width: 640px) {
-  #goal {
-    display: none;
-  }
-}
 @media (max-width: 350px) {
   .narrow.six .plate b {
     font-size: 12px;
@@ -607,6 +604,144 @@ footer {
 @media (max-width: 350px) {
   .purse svg {
     display: none;
+  }
+}
+
+#shelf button:hover {
+  background: #0a6970;
+}
+#shelf .leak,
+#shelf .leak:hover {
+  background: #b3123f;
+}
+#pots .bad .plate {
+  background: #ffd0d6;
+  color: #7d0a2c;
+}
+/* quick jobs */
+#supply {
+  flex: 1 1 100%;
+  display: flex;
+  gap: 8px;
+  padding-top: 7px;
+}
+#supply[hidden] {
+  display: none;
+}
+#supply button {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 10px;
+  background: #033e43;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font:
+    400 16px/1.1 Lalezar,
+    Vazirmatn,
+    sans-serif;
+  position: relative;
+  overflow: hidden;
+}
+#supply button[hidden] {
+  display: none;
+}
+#supply button:hover:not(:disabled) {
+  background: #022c30;
+}
+#supply button:active:not(:disabled) {
+  transform: translateY(2px);
+}
+#supply button > :not(i) {
+  position: relative;
+}
+#supply svg {
+  flex: none;
+}
+#supply span {
+  text-align: start;
+}
+#supply small {
+  display: block;
+  white-space: nowrap;
+  font:
+    700 13px/1.25 Vazirmatn,
+    Tahoma,
+    sans-serif;
+}
+#supply i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  background: #6fe3de;
+  transform-origin: right;
+}
+#supply .call {
+  background: var(--apr);
+  color: var(--ink);
+  animation: glow 0.6s infinite alternate;
+}
+@keyframes glow {
+  to {
+    background: #ffd98a;
+  }
+}
+#supply .call:hover:not(:disabled) {
+  background: #ffc654;
+}
+#supply .call i {
+  background: var(--pom);
+}
+@media (max-width: 640px) {
+  .supplied #goal,
+  .supplied .bars > :last-child {
+    display: none;
+  }
+  .supplied .bars {
+    grid-template-columns: 1fr 1.5fr;
+  }
+  .supplied #tgBox {
+    grid-column: auto;
+    order: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+  .supplied .bars > :first-child {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+  }
+  .supplied .bars .bar {
+    flex: none;
+  }
+  #supply {
+    gap: 5px;
+  }
+  #supply button {
+    gap: 4px;
+  }
+}
+@media (max-width: 350px) {
+  #supply svg {
+    width: 20px;
+  }
+  #supply small {
+    font-size: 12px;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 640px) {
+  #goal {
+    display: none;
+  }
+  #acts button {
+    height: 46px;
+  }
+  #acts,
+  #supply {
+    padding-top: 4px;
   }
 }
 

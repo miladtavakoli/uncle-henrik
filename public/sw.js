@@ -9,9 +9,27 @@ const FILES = [
   './',
   'manifest.webmanifest',
   ...['fonts', 'base', 'game', 'dialogs'].map((f) => `css/${f}.css`),
-  ...['main', 'audio', 'cast', 'config', 'dialogs', 'effects', 'game', 'hud', 'icons', 'layout', 'orders', 'pwa', 'shop', 'state', 'util'].map(
-    (f) => `js/${f}.js`,
-  ),
+  ...[
+    'main',
+    'audio',
+    'cast',
+    'config',
+    'dialogs',
+    'effects',
+    'game',
+    'hud',
+    'icons',
+    'layout',
+    'orders',
+    'pwa',
+    'shop',
+    'state',
+    'story',
+    'supplies',
+    'sync',
+    'util',
+    'works',
+  ].map((f) => `js/${f}.js`),
   ...['cellar', 'kit', 'machines', 'outfit', 'people', 'poster', 'scene', 'street', 'vehicles'].map((f) => `js/draw/${f}.js`),
   ...['lalezar', 'vazirmatn', 'noto-serif-armenian'].map((f) => `assets/fonts/${f}.woff2`),
   'assets/icons/icon-192.png',
@@ -27,7 +45,7 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   const { request } = e;
-  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
+  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin || new URL(request.url).pathname.includes('/api/')) return;
   e.respondWith(answer(request));
 });
 async function answer(request) {

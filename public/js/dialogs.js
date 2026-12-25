@@ -1,13 +1,14 @@
 /* Start, pause, phone, shop and end-of-stage dialogs. The game runs only while none is open. */
+import { FEATURES, PERKS, goalOf } from './story.js';
 import { GUEST_STAGE, MODES, P, TIERS } from './config.js';
 import { toast } from './effects.js';
-import { sendDelivery, tripTime } from './game.js';
+import { buyPerk, sendDelivery, tripTime } from './game.js';
 import { bottle, line } from './icons.js';
-import { G, M, S, fest, inStock, save, target, tierIndex } from './state.js';
+import { G, M, S, chapterNow, fest, inStock, missionDone, perkCost, save, target, tierIndex } from './state.js';
 import { renderShop } from './shop.js';
 import { $, fa, mon } from './util.js';
 
-const dialogs = ['dStart', 'dShop', 'dTel', 'dDay', 'dPause', 'dInstall'].map($);
+const dialogs = ['dStart', 'dShop', 'dTel', 'dDay', 'dPause', 'dInstall', 'dSync'].map($);
 export function show(id) {
   G.run = false;
   if (!$(id).open) $(id).showModal();
@@ -25,7 +26,11 @@ export function buildDialogs({ onResume, onMode }) {
       b.onclick = () => d.close();
     }
   }
-  $('bNext').onclick = () => $('dDay').close();
+  $('bNext').onclick = () => {
+    const chosen = $('daP').querySelector(':checked');
+    if (chosen?.value) buyPerk(chosen.value);
+    $('dDay').close();
+  };
   for (const id of ['mdS', 'mdP']) {
     const radios = Object.entries(MODES).map(([m, { n }]) => `<label><input type="radio" id="${id}_${m}" name="${id}" value="${m}">${n}</label>`);
     $(id).insertAdjacentHTML('beforeend', radios.join('') + '<p></p>');
@@ -49,7 +54,9 @@ export function openShop() {
   show('dShop');
 }
 export function openPause() {
-  if (G.run) show('dPause');
+  if (!G.run) return;
+  $('paC').innerHTML = `${chapterCard()}<br><b>کار بعدی:</b> ${goalOf(S).text}`;
+  show('dPause');
 }
 
 export function openPhone() {
@@ -79,17 +86,36 @@ function resultRows({ goal, stats: d, bonus }) {
     ['هدف فروش', mon(goal)],
     ['فروش تو', mon(d.sale)],
     ['خرج مواد اولیه', mon(d.raw)],
+    ['شیرینی، گاز و تعمیر', mon(d.care)],
     ['سفارش راه‌افتاده', fa(d.ok)],
     ['مشتری ازدست‌رفته', fa(d.lost)],
   ];
   if (d.tea || d.bad) rows.push(['همسایه‌ی مسلمان، مهمان چای', fa(d.tea)]);
   if (d.bad) rows.push(['فروش اشتباهی، جریمه', `${fa(d.bad)}، ${mon(d.fine)}`]);
   rows.push([bonus ? 'سکه، با جایزه‌ی مرحله' : 'سکه', fa(d.coin + bonus)]);
-  const profit = d.sale - d.raw - d.fine;
+  const profit = d.sale - d.raw - d.fine - d.care;
   return (
     rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('') +
     `<dt class="sum">سود</dt><dd class="sum">${profit < 0 ? 'منفی ' : ''}${mon(Math.abs(profit))} تومان</dd>`
   );
+}
+function chapterCard() {
+  const now = chapterNow();
+  const have = Math.min(now.amount, missionDone());
+  const mission = S.ch.done
+    ? 'مأموریت فصل را تمام کردی. جایزه‌اش مال توست.'
+    : `مأموریت: ${fa(now.amount)} ${now.text} (${fa(have)} از ${fa(now.amount)}). جایزه: ${fa(now.prize)} سکه و ۲٪ قیمت بالاتر برای همیشه.`;
+  return `<b>فصل ${fa(now.no)}: ${now.n}</b><br>${now.d}<br>${mission}`;
+}
+function showOffers(ids) {
+  const offers = ids.map((id) => {
+    const { n, d } = PERKS[id];
+    const cost = perkCost(id);
+    return `<label><input type="radio" name="perk" value="${id}" ${S.money < cost ? 'disabled' : ''}><b>${n}</b><span>${d}</span><em>${mon(cost)}</em></label>`;
+  });
+  $('daP').hidden = !ids.length;
+  $('daP').innerHTML =
+    `<legend>برای شب بعد چیزی تدارک ببین</legend>${offers.join('')}<label><input type="radio" name="perk" value="" checked><b>هیچ‌کدام</b><span>پول را نگه می‌دارم</span></label>`;
 }
 function nextStageNews({ win, sealed, stats }) {
   const m = M();
@@ -104,6 +130,11 @@ function nextStageNews({ win, sealed, stats }) {
       );
     if (S.day === GUEST_STAGE)
       news.push('از امروز همسایه‌ی مسلمان هم سراغت می‌آید. از قیافه معلوم نیست، اسم را نگاه کن. به او نفروش: «رد کن» را بزن تا دایی چای تعارفش کند.');
+    for (const k in FEATURES)
+      if (S.day === FEATURES[k][0] && !S.told[k]) {
+        S.told[k] = 1;
+        news.push(FEATURES[k][1]);
+      }
     if (S.day === m.ask) news.push('بعضی‌ها دیگر اسمشان را نمی‌گویند. اول روی سفارش بزن تا دایی بپرسد.');
     if (S.day === m.hurry) news.push('از این به بعد مشتری عجول هم می‌آید: حاشیه‌ی قرمز، وقت کم، پول یک‌ونیم برابر.');
     if (S.day % m.more === 0 && S.day / m.more <= 8) news.push('سفارش‌ها یک بطری بزرگ‌تر شدند.');
@@ -118,6 +149,9 @@ export function showResult(result) {
   $('daT').textContent = result.sealed ? 'زیرزمین پلمب شد!' : result.win ? `مرحله‌ی ${fa(result.day)} را بردی!` : `مرحله‌ی ${fa(result.day)} ماند برای دوباره`;
   $('daB').innerHTML = resultRows(result);
   $('daN').innerHTML = nextStageNews(result);
+  $('daC').innerHTML = chapterCard();
+  $('daC').className = result.opened ? 'chapter new' : 'chapter';
+  showOffers(result.offers);
   $('bNext').textContent = result.win ? 'برو مرحله‌ی بعد' : 'دوباره امتحان کن';
   save();
   show('dDay');

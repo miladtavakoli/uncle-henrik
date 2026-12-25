@@ -41,6 +41,7 @@
     <div id="toast" role="status"></div>
   </main>
   <footer>
+    <div id="supply" role="group" aria-label="کارهای سریع"></div>
     <div id="shelf" role="group" aria-label="قفسه‌ی بطری‌ها"></div>
     <div id="acts"><button id="bTel"></button><button id="bHen"></button><button id="bShop"></button></div>
   </footer>
@@ -53,6 +54,7 @@
     <fieldset class="modes" id="mdS"><legend>درجه‌ی سختی</legend></fieldset>
     <button class="big" id="bGo" autofocus>درِ خانه را باز کن</button>
     <button class="big alt" id="bInstall" hidden>نصب روی گوشی</button>
+    <button class="big alt" data-sync>بازی ذخیره‌شده دارم</button>
     <button class="big alt" id="bNew" hidden>شروع از مرحله‌ی اول</button>
     <small>آدم‌ها و ماجراها خیالی‌اند. بازی برای بالای ۱۸ سال است.</small>
   </div>
@@ -70,20 +72,44 @@
 
 <dialog id="dDay" aria-labelledby="daT">
   <div class="top"><h2 id="daT"></h2></div>
-  <div class="body"><dl id="daB"></dl><p id="daN"></p><button class="big" id="bNext"></button></div>
+  <div class="body"><dl id="daB"></dl><p id="daN"></p><p id="daC" class="chapter"></p><fieldset class="perks" id="daP"></fieldset><button class="big" id="bNext"></button></div>
 </dialog>
 
 <dialog id="dPause" aria-labelledby="paT">
   <div class="top"><h2 id="paT">مکث</h2><button class="x" data-x aria-label="بستن"></button></div>
   <div class="body">
+    <p id="paC" class="chapter"></p>
+    <button class="big alt" data-sync>ذخیره روی سرور و کد بازی</button>
     <p><b>دیگ:</b> یک بار بزن تا بار بگذاری. وقتی آماده شد دوباره بزن. تا وقتی حلقه‌ی طلایی هست یک بطری اضافه می‌گیری. اگر زیاد بماند، بخشی سر می‌رود.</p>
     <p><b>مرحله:</b> هر روز یک مرحله است. تا شب باید به هدف فروش برسی، وگرنه همان مرحله تکرار می‌شود. در مرحله‌های ۴، ۸، ۱۳ و ۲۰ محله بزرگ‌تر می‌شود و آدم بیشتری هم‌زمان سفارش می‌دهد.</p>
     <p><b>مشتری:</b> وقتی ابرِ سفارش زردآلویی شد، بزن تا تحویل بدهی. هرچه زودتر، انعام و شانس سکه بیشتر.</p>
     <p><b>همسایه‌ی مسلمان:</b> دایی به مسلمان نمی‌فروشد. از قیافه معلوم نیست؛ اسم را نگاه کن و اگر نگفته بود، روی سفارش بزن تا بپرسی. بعد «رد کن» را بزن تا چای تعارفش کند. فروش اشتباهی جریمه و اخطار دارد و با چند اخطار زیرزمین پلمب می‌شود.</p>
     <p><b>کمک‌ها:</b> هنریک با پیکان می‌آید، قفسه را پر می‌کند و همه‌چیز را تندتر می‌کند. نارک، آنی و سورن را هم از کسب‌وکار استخدام کن.</p>
-    <p><b>صفحه‌کلید:</b> ۱ تا ۶ دیگ‌ها. ردیف Q تا P تحویل به مشتری‌ها از چپ به راست، ردیف زیرش از A رد کردن همان‌ها. V تلفن، N هنریک، B کسب‌وکار، M مکث.</p>
+    <p><b>انگور و گاز:</b> هر بار گذاشتن یک سبد میوه‌ی آماده می‌برد؛ روی «انگور» بزن تا آماده شود. عرق و کنیاک گاز می‌سوزانند.</p>
+    <p><b>خرابی:</b> دیگ سوراخ یا خراب را با یک ضربه درست کن. دبه‌ی قرمز قفسه نشت می‌کند، رویش بزن. سرویس به‌موقع در کسب‌وکار جلوی خرابی را می‌گیرد.</p>
+    <p><b>وقت خریدن:</b> «شیرینی» حوصله‌ی همه را برمی‌گرداند و «کباب» شب را بلندتر می‌کند. بین مرحله‌ها هم می‌توانی برای شب بعد چیزی تدارک ببینی.</p>
+    <p><b>فصل‌ها:</b> هر پنج مرحله یک فصل است با دردسر و مأموریت خودش. فصل‌ها تمام نمی‌شوند و هر دور سخت‌تر است.</p>
+    <p><b>صفحه‌کلید:</b> ۱ تا ۶ دیگ‌ها، ۷ انگور، ۸ گاز، ۹ شیرینی، ۰ کباب. ردیف Q تا P تحویل به مشتری‌ها از چپ به راست، ردیف زیرش از A رد کردن همان‌ها. V تلفن، N هنریک، B کسب‌وکار، M مکث.</p>
     <fieldset class="modes" id="mdP"><legend>درجه‌ی سختی</legend></fieldset>
     <button class="big" data-x>ادامه‌ی بازی</button>
+  </div>
+</dialog>
+<dialog id="dSync" aria-labelledby="syT">
+  <div class="top"><h2 id="syT">ذخیره روی سرور</h2><button class="x" id="syX" data-x aria-label="بستن"></button></div>
+  <div class="body">
+    <p id="syState" role="status"></p>
+    <div class="two" id="syPick" hidden><button class="big" id="syServer"></button><button class="big alt" id="syHere"></button></div>
+    <div id="syRest">
+      <p>این کد کلید بازی توست. یک جا نگهش دار و به کسی نده: هر کس آن را داشته باشد بازی تو را باز می‌کند.</p>
+      <output id="syCode" dir="ltr"></output>
+      <button class="big" id="syCopy">کپی کد</button>
+      <form id="syForm">
+        <label for="syIn">کد بازی دیگری داری؟ اینجا بنویس تا همان بازی بیاید.</label>
+        <input id="syIn" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="ABCD-EFGH-JKLM">
+        <button class="big alt">آوردن بازی</button>
+        <p id="syErr" role="alert"></p>
+      </form>
+    </div>
   </div>
 </dialog>
 <dialog id="dInstall" aria-labelledby="inT">

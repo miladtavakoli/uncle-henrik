@@ -1,8 +1,11 @@
 /* Everything outside the canvas that changes while playing. */
-import { DAY, GOALS, K, MAX_POT, P, RANK } from './config.js';
+import { DAY, K, P, RANK } from './config.js';
 import { bottle, coin, henrikFace, line, note } from './icons.js';
 import { L } from './layout.js';
 import { updateOrder } from './orders.js';
+import { goalOf } from './story.js';
+import { buildSupplies, placeSupplies, updateSupplies } from './supplies.js';
+import { canRun, tapJug } from './works.js';
 import { G, M, S, cap, cellar, goldTime, henrikRest, henrikStay, inStock, level, lockReason, potCost, potTime, rawCost, target } from './state.js';
 import { $, clamp, cls, fa, mon, setHTML } from './util.js';
 
@@ -14,7 +17,8 @@ export function buildHud(onPot) {
     pot.innerHTML = `<div class="plate"><b>${P[k].n}</b><small></small><div class="bar"><i></i></div></div>`;
     pot.onclick = () => onPot(k);
     $('pots').append(pot);
-    const shelf = document.createElement('div');
+    const shelf = document.createElement('button');
+    shelf.onclick = () => G.run && tapJug(k);
     shelf.id = 'sh_' + k;
     shelf.innerHTML = `${bottle(k, 36)}<p><span></span><small></small></p>`;
     $('shelf').append(shelf);
@@ -27,12 +31,14 @@ export function buildHud(onPot) {
       name: shelf.querySelector('p>small'),
     };
   }
+  buildSupplies();
   $('bHen').innerHTML = `<i></i>${henrikFace()}<span>هنریک<small></small></span>`;
   $('bPause').innerHTML = line('pause');
 }
 export function placeHud() {
   const shown = cellar();
   const stage = $('stage');
+  cls(document.body, 'supplied', placeSupplies());
   cls(stage, 'narrow', L.nar);
   cls(stage, 'six', shown.length > 4);
   cls(stage, 'rows', L.twoRows);
@@ -56,6 +62,9 @@ function potText(k, golden) {
     if (lock) return `${short ? '' : 'با '}شهرت ${fa(lock.rep)}`;
     return `${short ? '' : 'خرید: '}${mon(P[k].open)}`;
   }
+  if (p.fix) return `${short ? '' : 'تعمیر: '}${fa(Math.ceil(p.fix))} ثانیه`;
+  if (p.f) return p.f === 'hole' ? (short ? 'سوراخ شد!' : 'سوراخ شد! ببندش') : short ? 'خراب شد!' : 'خراب شد! تعمیر کن';
+  if (p.s === 1 && !canRun(k, S.hen.on > 0)) return short ? 'گاز نیست!' : 'گاز تمام شده!';
   if (p.s === 0) return `${L.cols > 2 && L.nar ? '' : short ? 'بار: ' : 'بار بگذار: '}${mon(rawCost(k))}`;
   if (p.s === 1) return `${fa(Math.ceil((1 - p.p) * potTime(k)))} ثانیه`;
   if (golden) return short ? 'پر کن!' : 'الان! پر کن';
@@ -70,10 +79,12 @@ function updatePot(k) {
   e.bar.style.width = (golden ? 100 - (p.r / goldTime()) * 100 : p.p * 100) + '%';
   e.bar.style.background = golden ? 'var(--pom)' : 'var(--turq)';
   cls(e.pot, 'lock', !p.on);
-  cls(e.pot, 'gold', golden);
-  cls(e.pot, 'ready', p.s === 2 && !golden);
+  cls(e.pot, 'gold', golden && !p.f);
+  cls(e.pot, 'bad', p.f || (p.s === 1 && !canRun(k, S.hen.on > 0)));
+  cls(e.shelf, 'leak', S.leak[k]);
+  cls(e.pot, 'ready', p.s === 2 && !golden && !p.f);
   cls(e.pot, 'hint', S.day === 1 && S.st.load < 3 && p.on && p.s !== 1 && (k === 'oghi' || p.s === 2));
-  setHTML(e.count, `${fa(S.stock[k])}<small> از ${fa(cap())}</small>`);
+  setHTML(e.count, S.leak[k] ? `${fa(S.stock[k])}<small> سوراخ!</small>` : `${fa(S.stock[k])}<small> از ${fa(cap())}</small>`);
   setHTML(e.name, L.nar ? '' : P[k].n);
   cls(e.shelf, 'off', !p.on);
 }
@@ -101,7 +112,7 @@ export function updateHud() {
   setHTML($('mon'), note() + mon(S.money));
   setHTML($('coi'), coin() + fa(S.coins));
   setHTML($('dayT'), `مرحله ${fa(S.day)}${S.ds.bad ? `، اخطار ${fa(S.ds.bad)}` : L.nar ? '' : '، ' + M().n}`);
-  $('dayBar').style.width = (S.t / DAY) * 100 + '%';
+  $('dayBar').style.width = clamp(S.t / DAY, 0, 1) * 100 + '%';
   setHTML($('lvT'), `شهرت ${fa(lv)}${L.nar ? '' : '، ' + RANK[Math.min(RANK.length - 1, ((lv - 1) / 2) | 0)]}`);
   $('lvBar').style.width = ((S.rep - from) / (to - from)) * 100 + '%';
 
@@ -111,16 +122,16 @@ export function updateHud() {
   $('tgBar').style.width = clamp((sold / goal) * 100, 0, 100) + '%';
   cls($('tgBox'), 'done', sold >= goal);
 
-  const next = GOALS[S.goal];
-  const progress = next && next[2] > 1 ? ` (${fa(Math.min(next[2], next[1](S)))} از ${fa(next[2])})` : '';
-  setHTML($('goalT'), next ? `کار بعدی: ${next[0]}${progress}` : 'همه‌ی کارها تمام شد. دایی تهران خودتی!');
-  setHTML($('goalR'), next ? coin(17) + fa(next[3]) : '');
+  const { text, have, amount, prize } = goalOf(S);
+  setHTML($('goalT'), `کار بعدی: ${text}${amount > 1 ? ` (${fa(Math.min(amount, have))} از ${fa(amount)})` : ''}`);
+  setHTML($('goalR'), coin(17) + fa(prize));
 
   const shown = cellar();
   shown.forEach(updatePot);
   for (const c of G.cust) if (c.s === 1) updateOrder(c);
   updatePhone();
   updateHenrik();
-  const affordable = shown.some((k) => (S.pots[k].on ? S.pots[k].lv < MAX_POT && S.money >= potCost(k) : !lockReason(k) && S.money >= P[k].open));
+  updateSupplies();
+  const affordable = shown.some((k) => (S.pots[k].on ? S.money >= potCost(k) : !lockReason(k) && S.money >= P[k].open));
   setHTML($('bShop'), line('shop') + `<span>کسب‌وکار<small>${affordable ? 'پولت می‌رسد' : 'پیشرفت'}</small></span>`);
 }

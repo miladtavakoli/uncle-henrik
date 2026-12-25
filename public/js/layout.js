@@ -5,6 +5,7 @@ import { clamp } from './util.js';
 const BUBBLE = 90; // height of an order bubble with its gap
 const ROW_BUBBLE = 68; // the compact bubble used with two rows
 const ROW_FEET = 32; // room for the refuse button under the feet, two rows
+const SHORT = 430; // a stage lower than this packs the two rows tighter
 
 export const L = { W: 800, H: 500, cells: {}, slot: () => ({ x: 0, y: 0 }) };
 
@@ -16,19 +17,22 @@ export function computeLayout(W, H) {
   const free = W - hw - (nar ? 0 : 20);
   const minSlot = nar ? 64 : 94;
   const perRow = Math.floor(free / minSlot);
-  const twoRows = slots > perRow && !(H < 430 && slots < 5); // a short phone keeps one row a little longer
+  const twoRows = slots > perRow && !(H < SHORT && slots < 5); // a short phone keeps one row a little longer
   const top = twoRows ? Math.min(perRow, Math.ceil(slots / 2)) : Math.min(slots, perRow);
   const bottom = twoRows ? Math.min(slots - top, Math.floor(W / minSlot)) : 0;
+  const short = H < SHORT;
+  const rowBubble = short ? ROW_BUBBLE - 4 : ROW_BUBBLE;
+  const rowFeet = short ? ROW_FEET - 8 : ROW_FEET;
   const keys = cellar();
 
-  let sh = Math.round(H * (twoRows ? (nar ? (H < 430 ? 0.68 : 0.65) : 0.62) : nar ? 0.5 : 0.54));
+  let sh = Math.round(H * (twoRows ? (nar ? (short ? 0.69 : 0.65) : 0.62) : nar ? 0.5 : 0.54));
   let ch = clamp(sh * 0.4, 72, 150) * zoom;
   let gy;
   let gy2 = 0;
   if (twoRows) {
-    ch = clamp((sh - 2 * (ROW_BUBBLE + ROW_FEET) - 8) / 2, 34, 110 * zoom);
-    gy2 = sh - ROW_FEET;
-    gy = Math.round(gy2 - ch - ROW_BUBBLE - ROW_FEET);
+    ch = clamp((sh - 2 * (rowBubble + rowFeet) - 8) / 2, 34, 110 * zoom);
+    gy2 = sh - rowFeet;
+    gy = Math.round(gy2 - ch - rowBubble - rowFeet);
   } else {
     gy = sh - road - 6;
     ch = Math.max(44, Math.min(ch, gy - BUBBLE - 26));
@@ -58,7 +62,7 @@ export function computeLayout(W, H) {
 
   Object.assign(L, {
     refuseW: Math.min(78, bubble),
-    refuseY: twoRows ? 14 : nar ? 26 : 18,
+    refuseY: twoRows ? (short ? 20 : 14) : nar ? 26 : 18,
     W,
     H,
     nar,

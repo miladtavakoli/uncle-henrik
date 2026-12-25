@@ -88,9 +88,15 @@ export const P = {
   },
 };
 export const K = Object.keys(P);
-export const MAX_POT = 60;
-/** What one machine level adds. Many small steps instead of a few big ones. */
-export const POT_STEP = { batch: 0.3, time: 0.98, price: 0.025, raw: 0.035, cost: 1.2 };
+/** Machines that burn gas. */
+export const STILLS = ['oghi', 'konyak', 'tut'];
+/**
+ * What one machine level adds; levels never end. Until level `turn` prices grow by a fixed step and the cost by 20 percent,
+ * later both grow by a small percentage, so an upgrade always stays within reach and worth it.
+ */
+export const POT_STEP = { batch: 0.3, time: 0.98, fastest: 0.3, price: 0.025, raw: 0.035, cost: 1.2, turn: 40, latePrice: 1.045, lateCost: 1.08 };
+/** Every tenth level of a machine or an upgrade pays coins. */
+export const MEDAL = { every: 10, coins: 3 };
 
 /** The neighbourhood grows with the stages: the camera zooms out and more people fit in the street. */
 export const TIERS = [
@@ -103,29 +109,40 @@ export const TIERS = [
 
 const pct = (n, d = 0) => fa(n, d) + '٪';
 const sec = (n, d = 0) => fa(n, d) + ' ثانیه';
+/** Climbs from 0 towards max and never quite arrives. */
+const towards = (max, rate, l) => max * (1 - rate ** l);
 export const EFFECT = {
   shelf: (l) => 8 + l,
   lamp: (l) => l * 3,
-  vine: (l) => l * 2,
+  vine: (l) => towards(80, 0.967, l),
   neon: (l) => l * 1.5,
-  trip: (l) => 26 * 0.96 ** l,
+  trip: (l) => 3 + 23 * 0.95 ** l,
   boyPots: (l) => Math.min(l, K.length),
-  boyPeriod: (l) => 1.8 - 0.1 * l,
-  clerk: (l) => 9 - 0.7 * l,
-  door: (l) => 7 - 0.6 * l,
-  ring: (l) => 0.2 * l,
-  hdur: (l) => 15 + l,
-  hcd: (l) => 180 - 5 * l,
+  boyPeriod: (l) => 0.25 + 1.5 * 0.92 ** l,
+  clerk: (l) => 0.5 + 8.5 * 0.84 ** l,
+  door: (l) => 0.5 + 6.5 * 0.82 ** l,
+  ring: (l) => towards(8, 0.966, l),
+  hdur: (l) => 15 + towards(40, 0.967, l),
+  hcd: (l) => 60 + 120 * 0.93 ** l,
+  pressBatch: (l) => 4 + l,
+  pressTime: (l) => 1 + 4 * 0.94 ** l,
+  pipe: (l) => 1 + 0.08 * l,
+  tin: (l) => 1 + 0.07 * l,
+  tools: (l) => 1 + 7 * 0.9 ** l,
+  jug: (l) => 1 + 0.08 * l,
+  sweet: (l) => 45 + towards(55, 0.94, l),
+  meat: (l) => 15 + towards(20, 0.95, l),
+  treader: (l) => 1 + 9 * 0.85 ** l,
+  fixer: (l) => 0.8 + 9 * 0.86 ** l,
 };
 export const BOY_COLLECTS = 7;
 export const DOOR_REFUSES = 4;
 
-/** Upgrades. tab: shop tab, base*grow^level: cost, coin: paid in coins, stage: first stage it is offered. */
+/** Upgrades without a last level. tab: shop tab, base*grow^level: cost, coin: paid in coins, stage: first stage it is offered. */
 export const U = {
   shelf: {
     tab: 'home',
     n: 'قفسه‌ی بزرگ‌تر',
-    max: 60,
     base: 25,
     grow: 1.17,
     d: (l) => `جای هر نوع: ${fa(EFFECT.shelf(l))} بطری`,
@@ -134,7 +151,6 @@ export const U = {
   lamp: {
     tab: 'home',
     n: 'چراغ و گلدان سردر',
-    max: 20,
     base: 45,
     grow: 1.45,
     d: (l) => `حوصله‌ی مشتری ${pct(EFFECT.lamp(l))} بیشتر`,
@@ -143,7 +159,6 @@ export const U = {
   vine: {
     tab: 'home',
     n: 'تاک انگور حیاط',
-    max: 20,
     base: 50,
     grow: 1.45,
     d: (l) => `مواد اولیه ${pct(EFFECT.vine(l))} ارزان‌تر`,
@@ -152,17 +167,78 @@ export const U = {
   neon: {
     tab: 'home',
     n: 'آوازه‌ی دایی',
-    max: 25,
     base: 120,
     grow: 1.5,
     stage: 4,
     d: (l) => `همه‌چیز ${pct(EFFECT.neon(l), 1)} گران‌تر می‌فروشد`,
     next: (l) => pct(EFFECT.neon(l), 1),
   },
+  press: {
+    tab: 'works',
+    n: 'چرخشت انگور',
+    base: 300,
+    grow: 1.32,
+    stage: 3,
+    d: (l) => `هر بار ${fa(EFFECT.pressBatch(l))} سبد میوه در ${sec(EFFECT.pressTime(l), 1)}`,
+    next: (l) => `${fa(EFFECT.pressBatch(l))} سبد، ${sec(EFFECT.pressTime(l), 1)}`,
+  },
+  pipe: {
+    tab: 'works',
+    n: 'لوله‌کشی گاز',
+    base: 900,
+    grow: 1.36,
+    stage: 6,
+    d: (l) => `کپسول ${pct((EFFECT.pipe(l) - 1) * 100)} دیرتر تمام می‌شود`,
+    next: (l) => pct((EFFECT.pipe(l) - 1) * 100),
+  },
+  tin: {
+    tab: 'works',
+    n: 'قلع‌کاری دیگ‌ها',
+    base: 1100,
+    grow: 1.36,
+    stage: 7,
+    d: (l) => `دستگاه‌ها ${pct((EFFECT.tin(l) - 1) * 100)} بیشتر دوام می‌آورند`,
+    next: (l) => pct((EFFECT.tin(l) - 1) * 100),
+  },
+  tools: {
+    tab: 'works',
+    n: 'جعبه‌ابزار',
+    base: 800,
+    grow: 1.4,
+    stage: 7,
+    d: (l) => `تعمیر در ${sec(EFFECT.tools(l), 1)}`,
+    next: (l) => sec(EFFECT.tools(l), 1),
+  },
+  jug: {
+    tab: 'works',
+    n: 'دبه‌ی ضخیم',
+    base: 2200,
+    grow: 1.36,
+    stage: 11,
+    d: (l) => `دبه‌ها ${pct((EFFECT.jug(l) - 1) * 100)} دیرتر سوراخ می‌شوند`,
+    next: (l) => pct((EFFECT.jug(l) - 1) * 100),
+  },
+  oven: {
+    tab: 'works',
+    n: 'فر شیرینی‌پزی',
+    base: 500,
+    grow: 1.42,
+    stage: 4,
+    d: (l) => `شیرینی ${pct(EFFECT.sweet(l))} حوصله را برمی‌گرداند`,
+    next: (l) => pct(EFFECT.sweet(l)),
+  },
+  grill: {
+    tab: 'works',
+    n: 'منقل خوروواتس',
+    base: 2400,
+    grow: 1.42,
+    stage: 9,
+    d: (l) => `کباب شب را ${sec(EFFECT.meat(l), 1)} بلندتر می‌کند`,
+    next: (l) => sec(EFFECT.meat(l), 1),
+  },
   bike: {
     tab: 'crew',
     n: 'پیک دایی',
-    max: 20,
     base: 60,
     grow: 1.45,
     d: (l) => `${l >= 5 ? 'موتور' : 'دوچرخه'}، رفت‌وبرگشت ${sec(EFFECT.trip(l), 1)}`,
@@ -171,7 +247,6 @@ export const U = {
   boy: {
     tab: 'crew',
     n: 'نارِک، شاگرد زیرزمین',
-    max: 10,
     base: 450,
     grow: 2,
     d: (l) => (l ? `${fa(EFFECT.boyPots(l))} دیگ را خودش بار می‌گذارد${l >= BOY_COLLECTS ? ' و بطری هم پر می‌کند' : ''}` : 'هنوز شاگرد نداری'),
@@ -180,7 +255,6 @@ export const U = {
   clerk: {
     tab: 'crew',
     n: 'آنی، پشت پیشخوان',
-    max: 10,
     base: 2500,
     grow: 1.8,
     stage: 8,
@@ -190,7 +264,6 @@ export const U = {
   door: {
     tab: 'crew',
     n: 'سورن، دمِ در',
-    max: 10,
     base: 1800,
     grow: 1.8,
     stage: 8,
@@ -198,21 +271,37 @@ export const U = {
       l ? `هر ${sec(EFFECT.door(l), 1)} اسم یک نفر را می‌پرسد${l >= DOOR_REFUSES ? ' و مسلمان را با چای رد می‌کند' : ''}` : 'اسم ناشناس‌ها را خودش می‌پرسد',
     next: (l) => (l === DOOR_REFUSES ? 'رد کردن با چای' : sec(EFFECT.door(l), 1)),
   },
+  treader: {
+    tab: 'crew',
+    n: 'گاگیک، انگور لگد می‌کند',
+    base: 1500,
+    grow: 1.55,
+    stage: 8,
+    d: (l) => (l ? `هر ${sec(EFFECT.treader(l), 1)} سر می‌زند و سبد خالی را پر می‌کند` : 'میوه را خودش آماده می‌کند'),
+    next: (l) => sec(EFFECT.treader(l), 1),
+  },
+  fixer: {
+    tab: 'crew',
+    n: 'هاروت، تعمیرکار',
+    base: 3000,
+    grow: 1.55,
+    stage: 10,
+    d: (l) => (l ? `هر ${sec(EFFECT.fixer(l), 1)} یک خرابی را درست می‌کند و گاز را عوض می‌کند` : 'سوراخ و خرابی و گاز را خودش درست می‌کند'),
+    next: (l) => sec(EFFECT.fixer(l), 1),
+  },
   ring: {
     tab: 'coin',
     n: 'دست طلایی دایی',
-    max: 20,
     base: 3,
     add: 2,
     coin: 1,
     d: (l) => `حلقه‌ی طلایی ${sec(EFFECT.ring(l), 1)} بیشتر می‌ماند`,
     next: (l) => sec(EFFECT.ring(l), 1),
   },
-  hdur: { tab: 'coin', n: 'هنریک بیشتر بماند', max: 20, base: 3, add: 2, coin: 1, d: (l) => `${sec(EFFECT.hdur(l))} کمک`, next: (l) => sec(EFFECT.hdur(l)) },
+  hdur: { tab: 'coin', n: 'هنریک بیشتر بماند', base: 3, add: 2, coin: 1, d: (l) => `${sec(EFFECT.hdur(l))} کمک`, next: (l) => sec(EFFECT.hdur(l)) },
   hcd: {
     tab: 'coin',
     n: 'هنریک زودتر برگردد',
-    max: 20,
     base: 3,
     add: 3,
     coin: 1,
@@ -225,7 +314,8 @@ export const U = {
  * Difficulty modes.
  * pat: patience, rush: arrival speed, tgt: sales target, gold: golden window, spoil: seconds before a batch boils over,
  * loss: reputation lost per unhappy customer, more: orders grow every n stages, hurry/ask: first stage of hurried / nameless customers,
- * coin: base prize, fine: fine for a wrong sale, strikes: warnings before the cellar is sealed.
+ * coin: base prize, fine: fine for a wrong sale, strikes: warnings before the cellar is sealed,
+ * trouble: wear, gas use and leaks.
  */
 export const MODES = {
   easy: {
@@ -244,6 +334,7 @@ export const MODES = {
     ask: 6,
     coin: 2,
     fine: 0.5,
+    trouble: 0.7,
     strikes: 5,
   },
   normal: {
@@ -262,6 +353,7 @@ export const MODES = {
     ask: 4,
     coin: 3,
     fine: 1,
+    trouble: 1,
     strikes: 3,
   },
   hard: {
@@ -280,15 +372,23 @@ export const MODES = {
     ask: 3,
     coin: 5,
     fine: 2,
+    trouble: 1.3,
     strikes: 2,
   },
 };
-/** Sales target of each stage in normal mode; later stages grow by TARGET_GROWTH. */
+/** Sales target of each stage in normal mode; later stages follow the curve (stage / last) ^ TARGET_CURVE. */
 export const TARGETS = [
   500, 1300, 2600, 4800, 6500, 9000, 10500, 13000, 15500, 18000, 22000, 27000, 33000, 40000, 47000, 55000, 64000, 74000, 85000, 97000, 110000, 124000, 139000,
   155000,
 ];
-export const TARGET_GROWTH = 1.05;
+export const TARGET_CURVE = 1.25;
+/**
+ * From stage `from` the target also follows the player, so the game never ends and never becomes a wall:
+ * a win far above the target raises all later targets, a loss lowers them.
+ */
+export const PUSH = { from: 15, power: 0.3, most: 1.09, back: 0.9 };
+/** Prices of upkeep as a part of the target of the stage. */
+export const UPKEEP = { gas: 0.005, patch: 0.0015, repair: 0.006, service: 0.008, jug: 0.001, sweet: 0.01, meat: 0.025 };
 
 export const FEST = [
   { n: 'وارداوار، جشن آب‌پاشی', a: 'Վարդավառ', d: 'کوچه شلوغ است و مشتری‌ها تندتر می‌آیند.', rush: 1.4 },
@@ -298,34 +398,6 @@ export const FEST = [
 ];
 export const WINES = ['red', 'white', 'pom'];
 
-const potsAt = (s, lv) => K.filter((k) => s.pots[k].on && s.pots[k].lv >= lv).length;
-/** Goals in order: text, progress, amount, coin prize. Append only: saves keep an index. */
-export const GOALS = [
-  ['زیر یکی از دیگ‌ها را روشن کن', (s) => s.st.load, 1, 2],
-  ['سه مشتری را راه بینداز', (s) => s.st.serve, 3, 3],
-  ['سه بار در حلقه‌ی طلایی بطری پر کن', (s) => s.st.gold, 3, 3],
-  ['یک دیگ را به درجه‌ی ۳ برسان', (s) => Math.max(...K.map((k) => s.pots[k].lv)), 3, 3],
-  ['هنریک را صدا کن', (s) => s.st.hen, 1, 3],
-  ['یک سفارش تلفنی بفرست', (s) => s.st.deliv, 1, 4],
-  ['قرابه‌ی شراب سفید را بخر', (s) => +s.pots.white.on, 1, 4],
-  ['در حیاط تاک انگور بکار', (s) => s.up.vine, 1, 4],
-  ['ده سفارش تلفنی برسان', (s) => s.st.deliv, 10, 8],
-  ['بشکه‌ی کنیاک را بخر', (s) => +s.pots.konyak.on, 1, 8],
-  ['بیست بطری کنیاک بفروش', (s) => s.st.konyak, 20, 10],
-  ['چهار دستگاه را به درجه‌ی ۱۰ برسان', (s) => potsAt(s, 10), 4, 12],
-  ['به شهرت ۱۰ برس', (s) => levelOf(s.rep), 10, 15],
-  ['در مجموع صد میلیون بفروش', (s) => Math.floor(s.st.earn / 1000), 100, 15],
-  ['به مرحله‌ی ۸ برس و خیابان را ببین', (s) => s.day, 8, 10],
-  ['آنی یا سورن را استخدام کن', (s) => +(s.up.clerk + s.up.door > 0), 1, 8],
-  ['خم شراب انار را بخر', (s) => +s.pots.pom.on, 1, 12],
-  ['به مرحله‌ی ۱۳ برس و میدان را ببین', (s) => s.day, 13, 12],
-  ['دیگ دوقلوی عرق توت را بخر', (s) => +s.pots.tut.on, 1, 15],
-  ['هر شش دستگاه را به درجه‌ی ۲۰ برسان', (s) => potsAt(s, 20), 6, 20],
-  ['به مرحله‌ی ۲۰ برس', (s) => s.day, 20, 20],
-  ['در مجموع دو میلیارد بفروش', (s) => Math.floor(s.st.earn / 1000), 2000, 25],
-  ['به مرحله‌ی ۳۰ برس', (s) => s.day, 30, 40],
-  ['هر شش دستگاه را به درجه‌ی ۴۰ برسان', (s) => potsAt(s, 40), 6, 60],
-];
 /** Reputation level from sold bottles. */
 export function levelOf(rep) {
   let l = 1;

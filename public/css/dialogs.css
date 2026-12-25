@@ -132,7 +132,7 @@ h3 {
 }
 .tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 6px;
   flex-basis: 100%;
 }
@@ -345,4 +345,141 @@ a.big:not([hidden]) {
   display: grid;
   place-items: center;
   text-decoration: none;
+}
+
+.care {
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: #ffd0d6;
+  color: #7d0a2c;
+  font-weight: 900;
+  font-size: 14px;
+}
+.care:hover:not(:disabled) {
+  background: #ffb9c3;
+}
+.care:active:not(:disabled) {
+  transform: translateY(2px);
+}
+.chapter {
+  background: #d7f3f1;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 15px;
+}
+.chapter.new {
+  background: var(--apr);
+}
+.perks {
+  grid-template-columns: 1fr 1fr;
+  text-align: start;
+}
+.perks[hidden] {
+  display: none;
+}
+.perks label {
+  position: relative;
+  background: #f3dfb6;
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+}
+.perks b {
+  font-weight: 900;
+  font-size: 15px;
+}
+.perks em {
+  font-style: normal;
+  font-weight: 900;
+  color: #04585f;
+  margin-top: auto;
+}
+.perks input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.perks label:hover {
+  background: #ecd198;
+}
+.perks label:has(:checked) {
+  background: var(--turq);
+  color: #fff;
+}
+.perks label:has(:checked) em {
+  color: #ffd67d;
+}
+.perks label:has(:disabled) {
+  background: #e9dfc9;
+  color: #5d4429;
+}
+.perks label:has(:disabled) input {
+  cursor: not-allowed;
+}
+.perks label:has(:focus-visible) {
+  outline: 3px solid var(--pom);
+  outline-offset: 2px;
+}
+#syRest,
+#syForm {
+  display: grid;
+  gap: 12px;
+}
+#syRest[hidden],
+#syPick[hidden],
+#syX[hidden] {
+  display: none;
+}
+#syCode {
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  font: 700 24px/1.3 monospace;
+  user-select: all;
+  -webkit-user-select: all;
+}
+#syForm {
+  border-top: 2px solid #eddcb8;
+  padding-top: 12px;
+}
+#syForm label {
+  font-weight: 700;
+}
+#syIn {
+  min-height: 50px;
+  width: 100%;
+  border: 2px solid var(--turqd);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: 700 20px/1.3 monospace;
+  text-align: center;
+  text-transform: uppercase;
+}
+#syIn:focus-visible {
+  outline: 3px solid var(--pom);
+  box-shadow: none;
+}
+#syErr:empty {
+  display: none;
+}
+#dSync,
+#dDay,
+#dPause {
+  overflow: auto;
+}
+.steps svg {
+  display: inline-block;
+  vertical-align: -3px;
 }

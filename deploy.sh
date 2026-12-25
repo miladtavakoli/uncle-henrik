@@ -28,7 +28,7 @@ fi
 "${DC[@]}" up -d --build
 
 for _ in $(seq 1 30); do
-  if curl -fsS -o /dev/null "http://127.0.0.1:${PORT}/" 2>/dev/null; then
+  if curl -fsS -o /dev/null "http://127.0.0.1:${PORT}/" 2>/dev/null && curl -fsS -o /dev/null "http://127.0.0.1:${PORT}/api/health" 2>/dev/null; then
     echo "Deployed: http://$(hostname):${PORT}/"
     if [ -n "$DOMAIN" ]; then echo "HTTPS: https://${DOMAIN}/"; fi
     exit 0
@@ -36,6 +36,6 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 
-echo "The game did not answer on port ${PORT}. Last logs:" >&2
+echo "The game or its save server did not answer on port ${PORT}. Last logs:" >&2
 "${DC[@]}" logs --tail 50 >&2
 exit 1

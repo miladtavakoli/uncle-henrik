@@ -9,6 +9,7 @@ const errors = [];
 async function open(browser, name, width, height, save) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 700 });
   if (save) await context.addInitScript((s) => sessionStorage.seeded || ((sessionStorage.seeded = 1), localStorage.setItem('keri1', s)), JSON.stringify(save));
+  await context.route('**/api/**', (route) => route.fulfill({ json: { rev: 1 } })); // the real server: tests/sync.js
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
@@ -30,6 +31,9 @@ const WANT = `window.want = (test) => {
     if (G.cust.length >= keri.L.slots) G.cust.forEach((c) => c.s === 1 && (c.wait = 0));
     S.t = 30; S.hen.cd = 99; S.tel = { s: 0, t: 99 }; S.rep = 2000;
     for (const k in S.stock) S.stock[k] = 40;
+    for (const k in S.pots) Object.assign(S.pots[k], { h: 100, f: '' });
+    for (const k in S.leak) S.leak[k] = 0;
+    S.gas = 100;
     game.tick(0.1);
   }
 }`;
@@ -78,7 +82,7 @@ async function screen(browser, name, width, height) {
     keri.G.run = true;
   });
   await page.click('#bShop');
-  for (const tab of ['pots', 'home', 'crew', 'coin']) {
+  for (const tab of ['pots', 'works', 'home', 'crew', 'coin']) {
     await page.click(`[data-tab=${tab}]`);
     const before = await run(() => JSON.stringify([keri.state.S.up, keri.state.S.pots]));
     const n = await page.locator('#shList [data-buy]:not(:disabled)').count();
@@ -157,6 +161,73 @@ async function screen(browser, name, width, height) {
       return S.ds.ok > n;
     }),
   );
+  const jobs = await run(() => {
+    const S = keri.state.S;
+    const { works, game } = keri;
+    const done = {};
+    want((c) => c.known && !c.guest);
+    Object.assign(S.up, { treader: 0, fixer: 0, boy: 0, clerk: 0, door: 0 });
+    const click = (id) => document.getElementById(id).click();
+    const wait = (t) => {
+      for (let i = 0; i < t * 10; i++) game.tick(0.1);
+    };
+    keri.G.run = true;
+    S.press.n = 0;
+    S.pots.red.s = 0;
+    click('pot_red');
+    done.noFruitNoLoad = S.pots.red.s === 0;
+    click('spPress');
+    wait(7);
+    done.press = S.press.n > 3;
+    click('pot_red');
+    done.load = S.pots.red.s === 1;
+    S.gas = 0;
+    S.press.n = 9;
+    Object.assign(S.pots.oghi, { s: 1, p: 0.2, f: '', h: 100 });
+    wait(1);
+    done.noGasStops = S.pots.oghi.p === 0.2;
+    keri.updateHud();
+    click('spGas');
+    wait(3);
+    done.gas = S.gas > 90 && S.pots.oghi.p > 0.2;
+    S.pots.red.f = 'hole';
+    S.pots.red.lk = 0;
+    wait(2);
+    done.holeLeaks = S.pots.red.lk > 0.1;
+    click('pot_red');
+    done.patch = !S.pots.red.f;
+    S.pots.red.f = 'broken';
+    click('pot_red');
+    done.repairing = S.pots.red.fix > 0;
+    wait(9);
+    done.repaired = !S.pots.red.f && S.pots.red.h > 90;
+    S.leak.oghi = 1;
+    S.stock.oghi = 30;
+    wait(6);
+    done.jugLeaks = S.stock.oghi < 30;
+    click('sh_oghi');
+    done.jug = !S.leak.oghi;
+    want((c) => c.known);
+    C.wait = 1;
+    S.treat.sweet = 0;
+    keri.updateHud();
+    click('spSweet');
+    done.sweets = C.wait > C.waitMax * 0.4;
+    S.t = 60;
+    S.treat.meat = 0;
+    keri.updateHud();
+    click('spMeat');
+    done.meat = S.t < 46 && S.ds.meat === 1;
+    S.up.fixer = 9;
+    S.pots.white.f = 'broken';
+    S.leak.red = 1;
+    S.stock.red = 40;
+    wait(14);
+    done.fixer = !S.pots.white.f && !S.leak.red;
+    S.up.fixer = 0;
+    return done;
+  });
+  for (const k in jobs) check('work: ' + k, jobs[k]);
   const clipped = await run(async () => {
     const { ARMENIAN, MUSLIM } = await import('./js/cast.js');
     want((c) => c.known);
@@ -198,13 +269,25 @@ async function screen(browser, name, width, height) {
   });
   await page.waitForSelector('#dDay[open]');
   await shot('result');
+  const perk = await run(() => {
+    const input = document.querySelector('#daP input:not(:disabled):not([value=""])');
+    input.click();
+    return input.value;
+  });
+  await page.evaluate(() => document.getElementById('dDay').scrollTo(0, 9999));
+  await shot('offers');
   check('stage is won', await run(() => keri.state.S.day === 8));
   await page.click('#bNext');
+  check('prepared for the night: ' + perk, await run((id) => keri.state.S.perk === id, perk));
   await page.waitForTimeout(300);
   await shot('zoom');
   check('street grows after the stage', await run(() => keri.L.slots === 6 && document.getElementById('zoomBan').classList.contains('on')));
   await page.keyboard.press('m');
   await shot('pause');
+  await page.click('#dPause [data-sync]');
+  check('game code is shown', /^[A-Z0-9]{4}(-[A-Z0-9]{4}){2}$/.test(await page.innerText('#syCode')));
+  await shot('sync');
+  await page.click('#syX');
   await page.keyboard.press('Escape');
   await context.close();
 }
@@ -256,6 +339,7 @@ async function app(browser) {
     const real = window.matchMedia;
     window.matchMedia = (q) => (q === '(display-mode: browser)' ? { matches: false } : real.call(window, q));
   });
+  await context.route('**/api/**', (route) => route.fulfill({ json: { rev: 1 } }));
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push(`app: ${e.message}`));
   await page.goto(URL_);
@@ -274,6 +358,48 @@ async function app(browser) {
   check('works offline too', await page.evaluate(() => navigator.serviceWorker.ready.then((r) => !!r.active)));
   await context.close();
 }
+async function endless(browser) {
+  const { page, check, context } = await open(browser, 'endless', 390, 780);
+  const r = await page.evaluate(async () => {
+    const { chapter, goalOf } = await import('./js/story.js');
+    const { state, updateHud } = keri;
+    const { S } = state;
+    const bad = [];
+    let before = 0;
+    for (const day of [25, 60, 200, 1000, 20000]) {
+      S.day = day;
+      S.goal = 24 + day;
+      for (const k in S.up) S.up[k] = day;
+      for (const k in S.pots) Object.assign(S.pots[k], { on: true, lv: Math.min(day, 3000) });
+      const now = chapter(Math.ceil(day / 5));
+      const goal = goalOf(S);
+      const numbers = [
+        state.target(),
+        state.potCost('oghi'),
+        state.price('red'),
+        state.rawCost('red'),
+        state.potTime('tut'),
+        state.tripTime?.() ?? 1,
+        state.goldTime(),
+        state.henrikRest(),
+        state.pressTime(),
+        state.patience(),
+        now.amount,
+        now.prize,
+        goal.amount,
+      ];
+      if (numbers.some((n) => !(n > 0) || !Number.isFinite(n))) bad.push([day, numbers]);
+      if (state.target() <= before) bad.push([day, 'target does not grow']);
+      if (/NaN|undefined|∞/.test(goal.text + now.n + now.text)) bad.push([day, goal.text]);
+      before = state.target();
+      updateHud();
+      if (/NaN|undefined|ناعدد/.test(document.getElementById('app').innerText)) bad.push([day, 'screen']);
+    }
+    return bad;
+  });
+  check('numbers stay sane for ever ' + JSON.stringify(r), !r.length);
+  await context.close();
+}
 async function installSteps(browser) {
   const agents = {
     iphone: [
@@ -285,6 +411,7 @@ async function installSteps(browser) {
   };
   for (const [name, [userAgent, text]] of Object.entries(agents)) {
     const context = await browser.newContext({ viewport: { width: 390, height: 780 }, userAgent, hasTouch: true });
+    await context.route('**/api/**', (route) => route.fulfill({ json: { rev: 1 } }));
     const page = await context.newPage();
     page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
     await page.goto(URL_);
@@ -338,6 +465,7 @@ async function cast(browser) {
     oldSave(browser),
     cast(browser),
     app(browser),
+    endless(browser),
     installSteps(browser),
     offline(browser),
   ]);

@@ -12,6 +12,9 @@ import { L, computeLayout } from './layout.js';
 import { placeOrder } from './orders.js';
 import { keepAwake, setupPwa } from './pwa.js';
 import { buildShop } from './shop.js';
+import { SUPPLY_KEYS } from './supplies.js';
+import { push, setupSync } from './sync.js';
+import * as works from './works.js';
 import * as state from './state.js';
 import { G, S } from './state.js';
 import { $, fa } from './util.js';
@@ -35,7 +38,7 @@ function updateSound() {
 /* ---- controls ---- */
 const DELIVER = ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI', 'KeyO', 'KeyP'];
 const REFUSE = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon'];
-const ACTIONS = { KeyV: openPhone, KeyN: game.callHenrik, KeyB: openShop, KeyM: openPause };
+const ACTIONS = { ...SUPPLY_KEYS, KeyV: openPhone, KeyN: game.callHenrik, KeyB: openShop, KeyM: openPause };
 function onKey(e) {
   if (!G.run || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   const at = (slot) => G.cust.find((c) => c.slot === slot && c.s === 1);
@@ -57,6 +60,7 @@ function wire() {
     onMode: updateHud,
     onResume() {
       keepAwake();
+      placeHud();
       const before = L.tier;
       const zoom = L.zoom;
       if (state.tierIndex() === before) return;
@@ -64,7 +68,10 @@ function wire() {
       if (L.zoom < zoom) zoomOut(zoom / L.zoom, state.tier().n);
     },
   });
-  game.hooks.stageEnd = showResult;
+  game.hooks.stageEnd = (result) => {
+    showResult(result);
+    push();
+  };
   $('bTel').onclick = openPhone;
   $('bHen').onclick = game.callHenrik;
   $('bShop').onclick = openShop;
@@ -113,25 +120,34 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-function start(data) {
-  state.loadState(data?.save || state.stored());
+/** Shows the loaded game: at the start and when another one came from the server. */
+function showLoaded() {
   const played = S.st.load > 0;
   $('bNew').hidden = !played;
   $('bGo').textContent = played ? `ادامه از مرحله‌ی ${fa(S.day)}` : 'درِ خانه را باز کن';
   updateModes();
   updateSound();
   resize();
+}
+function start(data) {
+  state.loadState(data?.save || state.stored());
+  showLoaded();
   new ResizeObserver(resize).observe($('stage'));
   document.fonts.ready.then(paintBackground);
   drawPoster($('stPic'));
   show('dStart');
+  setupSync(() => {
+    game.clearStreet();
+    showLoaded();
+    paintBackground();
+  });
   requestAnimationFrame(frame);
 }
 
 wire();
 setupPwa(openPause);
 /** For the tests in tests/. */
-window.keri = { G, L, game, state, resize, updateHud };
+window.keri = { G, L, game, works, state, resize, updateHud };
 /* claude.ai hosts a copy of the page; it hands the state over when the page is updated. */
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ save: S }));

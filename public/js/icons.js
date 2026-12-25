@@ -34,6 +34,20 @@ const LINE = {
 export const line = (name) =>
   `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINE[name]}</svg>`;
 
+const small = (paths) => `<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">${paths}</svg>`;
+export const GRAPES = small(
+  '<path d="M13 8q0-5 5-6" fill="none" stroke="#e8c28a" stroke-width="2.5"/><path d="M14 6q7-4 9 2-5 3-9-2" fill="#8bd673"/><g fill="#c58af0" stroke="#3b0a1c" stroke-width="1"><circle cx="8" cy="11" r="3.6"/><circle cx="14" cy="11" r="3.6"/><circle cx="11" cy="16.500" r="3.6"/><circle cx="17" cy="16.500" r="3.6"/><circle cx="14" cy="22" r="3.4"/></g>',
+);
+export const GASBOTTLE = small(
+  '<path d="M9 5V2h8v3" fill="none" stroke="#fff6e3" stroke-width="2.200"/><rect x="11" y="4" width="4" height="4" fill="#ffc531"/><rect x="5" y="7" width="16" height="17" rx="5" fill="#ffb21a" stroke="#3b0a1c" stroke-width="1.400"/><path d="M13 11q5 5 0 9-5-4 0-9" fill="#e0213f"/>',
+);
+export const GATA = small(
+  '<circle cx="13" cy="13" r="10.500" fill="#e8a04a" stroke="#7a3510" stroke-width="1.600"/><circle cx="13" cy="13" r="6.500" fill="none" stroke="#fff0d6" stroke-width="1.600"/><path d="M13 6.500v13M6.500 13h13M8.500 8.500l9 9M17.500 8.500l-9 9" stroke="#fff0d6" stroke-width="1.400"/>',
+);
+export const KEBAB = small(
+  '<path d="M3 23L24 2" stroke="#fff6e3" stroke-width="2" stroke-linecap="round"/><g stroke="#3b0a1c" stroke-width="1"><circle cx="8" cy="18" r="4" fill="#a4431f"/><circle cx="12.500" cy="13.500" r="3.400" fill="#e0213f"/><circle cx="17" cy="9" r="4" fill="#a4431f"/></g>',
+);
+
 export const henrikFace = (s = 42) =>
   `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 40q1-10 15-10t15 10z" fill="#23232b"/><path d="M15 30l5 8 5-8z" fill="#fff"/><path d="M9 18q0-13 11-13t11 13q0 14-11 14T9 18" fill="#f0b184"/><path d="M8 18Q5 3 20 3t12 15q-2-7-7-8-7 2-14 0-2 3-3 8" fill="#17110f"/><path d="M10 16h9v4q-1 3-4.5 3T10 20zm11 0h9v4q-1 3-4.5 3T21 20z" fill="#0b5b66"/><path d="M12 17.5h4m7 0h4" stroke="#8ff0ea" stroke-width="1.5"/><path d="M12 28q3-4 8-2 5-2 8 2-4 1-8 0-4 1-8 0" fill="#17110f"/></svg>`;
 
@@ -61,6 +75,29 @@ export const UPGRADE_ICON = {
   boy: helper('#ffb21a', '#5a2a18'),
   clerk: helper('#007f86', '#2b1a18', '<path d="M9 15q-4 9 0 15M33 15q4 9 0 15" stroke="#2b1a18" stroke-width="5" fill="none"/>'),
   door: helper('#1554c0', '#1f1512', '<path d="M10 22q2 10 11 10t11-10q-4 5-11 4-7 1-11-4" fill="#1f1512"/>'),
+  press: art(
+    '<path d="M5 22h32l-4 17H9z" fill="#a4511f"/><path d="M6 28h30M7 34h28" stroke="#ffc531" stroke-width="2.500"/><g fill="#7b2fa0"><circle cx="11" cy="19" r="5"/><circle cx="21" cy="17" r="5"/><circle cx="31" cy="19" r="5"/></g><path d="M21 2v12M15 6h12" stroke="#3b0a1c" stroke-width="3"/>',
+  ),
+  pipe: art(
+    '<path d="M4 12h16v18h18" fill="none" stroke="#3b0a1c" stroke-width="9"/><path d="M4 12h16v18h18" fill="none" stroke="#ffb21a" stroke-width="5.500"/><circle cx="20" cy="12" r="6" fill="#e0213f"/><path d="M20 7v10M15 12h10" stroke="#fff6e3" stroke-width="2"/>',
+  ),
+  tin: art(
+    '<path d="M8 38Q2 14 14 11h14q12 3 6 27z" fill="#e8703a"/><path d="M12 33q-4-14 5-18" fill="none" stroke="#ffe3c4" stroke-width="3"/><path d="M22 20l3 6 6 1-5 4 2 6-6-3-6 3 2-6-5-4 6-1z" fill="#dfe9ee" stroke="#3b0a1c" stroke-width="1.300"/>',
+  ),
+  tools: art(
+    '<rect x="4" y="17" width="34" height="20" rx="3" fill="#e0213f"/><path d="M14 17v-6h14v6" fill="none" stroke="#3b0a1c" stroke-width="3"/><path d="M4 26h34" stroke="#7d0a2c" stroke-width="3"/><rect x="18" y="23" width="6" height="7" fill="#ffc531"/>',
+  ),
+  jug: art(
+    '<path d="M15 4h9v6q10 3 10 14v11q0 4-4 4H12q-4 0-4-4V24q0-11 7-14z" fill="#d9f4ff" stroke="#0a8f96" stroke-width="2.500"/><path d="M9 25h24v10q0 3-3 3H12q-3 0-3-3z" fill="#d3123f"/><path d="M27 12q9-2 8 9" fill="none" stroke="#0a8f96" stroke-width="3"/>',
+  ),
+  oven: art(
+    '<path d="M4 38V18Q4 5 21 5t17 13v20z" fill="#c65a28"/><path d="M11 34V22q0-8 10-8t10 8v12z" fill="#3b0a1c"/><path d="M14 34q2-9 7-13 5 4 7 13z" fill="#ff7a1c"/><circle cx="21" cy="30" r="5" fill="#ffd89a"/>',
+  ),
+  grill: art(
+    '<path d="M4 20h34l-4 11H8z" fill="#4a4f5c"/><path d="M11 31l-3 9M31 31l3 9" stroke="#3b0a1c" stroke-width="3"/><path d="M8 20q3-6 6 0 3-8 7 0 4-7 7 0 3-5 6 0z" fill="#ff7a1c"/><path d="M3 12h36" stroke="#3b0a1c" stroke-width="2"/><g fill="#a4431f"><circle cx="12" cy="12" r="4"/><circle cx="30" cy="12" r="4"/></g><circle cx="21" cy="12" r="4" fill="#e0213f"/>',
+  ),
+  treader: helper('#7650b8', '#8a4a1c'),
+  fixer: helper('#5a8f3a', '#8f8780', '<path d="M8 13Q21 2 34 13l2 3H6z" fill="#ffb21a"/>'),
   ring: art(
     '<circle cx="21" cy="21" r="17" fill="#7d0a2c"/><circle cx="21" cy="21" r="13" fill="none" stroke="#ffc531" stroke-width="5"/><path d="M19 10h4v6q4 3 4 8v8H15v-8q0-5 4-8z" fill="#fff6e3"/>',
   ),

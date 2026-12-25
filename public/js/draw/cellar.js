@@ -2,6 +2,7 @@
 import { L } from '../layout.js';
 import { S, goldTime } from '../state.js';
 import { RM, TAU } from '../util.js';
+import { canRun } from '../works.js';
 import { bricks, el, pa, rr, seed } from './kit.js';
 import { machine } from './machines.js';
 import { miniBottle } from './people.js';
@@ -138,6 +139,29 @@ function steam(c, k, t) {
   }
   c.globalAlpha = 1;
 }
+function hole(c, t) {
+  pa(c, 'M4 -30l7 4 -2 7 -8 2 -5 -6z', '#1d0610');
+  pa(c, 'M4 -30l-6 -9M11 -26l9 -4M1 -17l-6 8', '', '#1d0610', 1.6);
+  el(c, 6, 1, 20, 4, '#8fdcf0');
+  for (let i = 0; i < 3; i++) {
+    const u = RM ? i / 3 : (t * 1.3 + i / 3) % 1;
+    el(c, 4 + i * 1.5, -18 + u * 18, 2, 3.4, '#bff0ff');
+  }
+}
+function broken(c, t, fixing) {
+  for (let i = 0; i < 3; i++) {
+    const u = RM ? 0.4 : (t * 0.4 + i / 3) % 1;
+    c.globalAlpha = (1 - u) * 0.7;
+    el(c, Math.sin(u * 5 + i * 2) * 10, -60 - u * 40, 6 + u * 12, 6 + u * 11, '#4a4250');
+  }
+  c.globalAlpha = 1;
+  c.save();
+  c.translate(0, -44);
+  el(c, 0, 0, 21, 21, fixing ? '#007f86' : '#e0213f');
+  c.rotate(fixing && !RM ? Math.sin(t * 9) * 0.5 : 0.7);
+  pa(c, 'M-3 13V-2Q-10 -6 -7 -14L-2 -9H2L7 -14Q10 -6 3 -2V13z', '#fff6e3');
+  c.restore();
+}
 export function drawMachines(c, t) {
   for (const k in L.cells) {
     const q = L.cells[k];
@@ -152,11 +176,12 @@ export function drawMachines(c, t) {
       c.restore();
       continue;
     }
-    const golden = p.s === 2 && p.r < goldTime();
+    const golden = p.s === 2 && !p.f && p.r < goldTime();
+    const runs = p.s === 1 && canRun(k, S.hen.on > 0);
     if (golden) goldRays(c, t);
-    if (p.s === 1 && !RM) c.translate(Math.sin(t * 30) * 0.5, 0);
-    machine(c, k, p, t, 1 + Math.floor(p.lv / 8));
-    if (p.s === 1 && !RM) steam(c, k, t);
+    if (runs && !RM) c.translate(Math.sin(t * 30) * 0.5, 0);
+    machine(c, k, p.s === 1 && !runs ? { ...p, s: 3 } : p, t, 1 + Math.floor(p.lv / 8));
+    if (runs && !RM) steam(c, k, t);
     if (golden) goldRing(c, 1 - p.r / goldTime());
     if (p.s === 2) {
       for (let i = 0; i < 3; i++) {
@@ -167,6 +192,8 @@ export function drawMachines(c, t) {
         c.restore();
       }
     }
+    if (p.f === 'hole') hole(c, t);
+    else if (p.f) broken(c, t, p.fix > 0);
     c.restore();
   }
 }

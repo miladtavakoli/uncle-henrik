@@ -6,7 +6,8 @@ export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 export const rand = () => Math.random();
 export const pick = (list) => list[(rand() * list.length) | 0];
 /** Persian digits. */
-export const fa = (n, digits = 0) => Number(n).toLocaleString('fa-IR', { maximumFractionDigits: digits });
+const formats = [0, 1, 2].map((d) => new Intl.NumberFormat('fa-IR', { maximumFractionDigits: d }));
+export const fa = (n, digits = 0) => formats[digits].format(n);
 /** Money: the game counts in thousands of toman. */
 export const mon = (n) => {
   if (n < 1000) return fa(Math.round(n)) + ' هزار';
